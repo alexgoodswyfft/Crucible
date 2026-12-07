@@ -1,0 +1,18 @@
+# .NET build and test artifacts
+**/bin/
+**/obj/
+**/TestResults/
+artifacts/
+*.trx
+*.coverage
+*.coveragexml
+
+# Local IDE state
+.vs/
+.idea/
+*.user
+*.suo
+
+# Local environment configuration
+.env
+.env.local

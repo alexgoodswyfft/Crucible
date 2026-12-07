@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Crucible.Core/Crucible.Core.csproj" />
+    <Project Path="src/Crucible.Cli/Crucible.Cli.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Crucible.Core.Tests/Crucible.Core.Tests.csproj" />
+  </Folder>
+</Solution>
