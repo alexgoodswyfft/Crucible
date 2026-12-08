@@ -1,10 +1,17 @@
 # Crucible
 
-A local-first, CLI-driven internal developer platform and platform engineering learning project. See [the project overview](crucible-plan.md) and [roadmap](ROADMAP.md).
+Crucible is a local-first internal developer platform in early development. It aims to give developers one CLI to scaffold services, provision the infrastructure they need, and manage their lifecycle. The first planned workflow takes an ASP.NET Core API from scaffolding to deployment and teardown on local Docker.
+
+The current repository contains the .NET solution, a placeholder CLI and a test foundation.
+
+## Project direction
+
+- [Roadmap milestones](ROADMAP.md#milestones) define the capabilities and exit gates from engineering bootstrap through the local MVP and beyond.
+- [M0 engineering bootstrap](ROADMAP.md#m0-bootstrap-scope) defines the foundation for delivery.
 
 ## Getting started
 
-Install the .NET SDK version specified in `global.json` (10.0.115). From the repository root:
+To work from a checkout, install Git and the .NET SDK pinned in [global.json](global.json). Run these commands from the repository root.
 
 ```sh
 dotnet restore Crucible.slnx
@@ -12,9 +19,9 @@ dotnet build Crucible.slnx --no-restore
 dotnet test --solution Crucible.slnx --no-build
 ```
 
-The test command uses the native Microsoft.Testing.Platform runner, with xUnit v3. The initial smoke test verifies that the production assembly can be loaded; it does not represent product behavior.
+The solution test command runs the xUnit v3 smoke test through Microsoft.Testing.Platform. The smoke test verifies that the Core assembly loads.
 
-To run this test project directly through MTP after building (without the solution-level runner's inter-process communication):
+If the environment blocks the solution runner's inter-process communication, run the test assembly directly after building.
 
 ```sh
 dotnet tests/Crucible.Core.Tests/bin/Debug/net10.0/Crucible.Core.Tests.dll
@@ -30,6 +37,6 @@ Run the placeholder CLI with `dotnet run --project src/Crucible.Cli`.
 | `src/Crucible.Core` | Future application orchestration, independent of CLI UI and infrastructure providers |
 | `tests/Crucible.Core.Tests` | Unit tests and initial bootstrap smoke test |
 
-The CLI depends on Core, not the reverse. This keeps application logic reusable from future interfaces without adding speculative service boundaries. Add infrastructure and template projects when their first working vertical slice requires them.
+The CLI references Core so future interfaces can reuse application logic. Add infrastructure and template projects when their first working vertical slice requires them.
 
-The exact SDK pin makes developer and CI toolchains match; update it deliberately for servicing releases. Central Package Management (`Directory.Packages.props`) keeps package versions consistent across projects, while `Directory.Build.props` shares target framework and compiler defaults. The `.slnx` format is supported by .NET 10 and gives a compact, readable solution file.
+The exact SDK pin keeps developer and CI toolchains aligned. `Directory.Packages.props` centralizes package versions, and `Directory.Build.props` shares target framework and compiler defaults.
