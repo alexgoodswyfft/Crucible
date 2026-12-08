@@ -6,6 +6,7 @@ The current repository contains the .NET solution, a placeholder CLI and a test 
 
 ## Project direction
 
+- [Engineering instructions](AGENTS.md) define project boundaries, coding standards and the delivery workflow.
 - [Roadmap milestones](ROADMAP.md#milestones) define the capabilities and exit gates from engineering bootstrap through the local MVP and beyond.
 - [M0 engineering bootstrap](ROADMAP.md#m0-bootstrap-scope) defines the foundation for delivery.
 
