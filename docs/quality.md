@@ -22,30 +22,33 @@ Every command must succeed. In automation, stop on a nonzero exit code. A succes
 
 ## GitHub Actions
 
-The `CI` workflow has two uniquely named checks: `ci-dotnet` and `ci-lint`. It runs for every PR targeting `main`, including documentation changes, and for pushes to `main`. It does not also run feature-branch pushes. Superseded runs of the same PR are canceled; each `main` push has its own concurrency group.
+The `CI` workflow has three uniquely named checks: `ci-dotnet`, `ci-lint` and `ci-report`. It runs for every PR targeting `main`, including documentation changes, and for pushes to `main`. It does not also run feature-branch pushes. Superseded runs of the same PR are canceled; each `main` push has its own concurrency group.
 
-Both jobs use standard `ubuntu-latest` runners with 15-minute timeouts, following GitHub's current stable Ubuntu image. The .NET SDK comes from `global.json`; Node is pinned to 24.14.0 and action references use full commit SHAs with release comments. The OS image and PowerShell are GitHub-maintained rather than immutable; environment versions are recorded in logs. Revisit an explicit OS-version pin only for a demonstrated compatibility requirement. Caches are disabled initially. Revisit caching when measured restore times justify it; setup-dotnet's package cache requires a separate NuGet lockfile policy.
+All jobs use standard `ubuntu-latest` runners, following GitHub's current stable Ubuntu image. Build/lint jobs have 15-minute timeouts; reporting has five minutes. The .NET SDK comes from `global.json`; Node is pinned to 24.14.0 and action references use full commit SHAs with release comments. The OS image and PowerShell are GitHub-maintained rather than immutable; environment versions are recorded in logs. Revisit an explicit OS-version pin only for a demonstrated compatibility requirement. Caches are disabled initially. Revisit caching when measured restore times justify it; setup-dotnet's package cache requires a separate NuGet lockfile policy.
 
-Permissions are explicitly `contents: read`, checkout does not persist credentials, and no repository secrets or privileged report publisher are needed. Fork PRs may require a maintainer to approve the run. A test or lint failure fails its check; there are no path-based skips or `continue-on-error` exceptions.
+Build/lint permissions are explicitly `contents: read`; only the artifact-reading report job also has `actions: read`. Checkout does not persist credentials, and no repository secrets or write permissions are needed. Fork PRs may require a maintainer to approve the run. A test, lint or reporting failure fails its check; there are no path-based skips or `continue-on-error` exceptions on the build/lint jobs.
 
 ### Test reports
 
-The .NET job runs the solution through the existing xUnit/Microsoft.Testing.Platform runner and its bundled TRX reporter. It removes the expected old report before testing, validates the new report with [Test-TestReport.ps1](../scripts/Test-TestReport.ps1), and uploads `test-results` with seven-day retention. Validation and upload also run after failed tests, without replacing their failed status; canceled or skipped tests do not upload a report. Missing, empty, malformed or zero-execution reports fail validation.
+The .NET job runs the solution through the existing xUnit/Microsoft.Testing.Platform runner and its bundled TRX reporter. It removes the expected old report before testing and uploads `test-results` with seven-day retention, including after failed tests. The native `--minimum-expected-tests 1` option rejects a run that executes no tests. Upload failure does not replace the original test failure; canceled or skipped tests do not upload a report.
+
+The dependent `ci-report` job uses [dorny/test-reporter](https://github.com/dorny/test-reporter/tree/v3.3.1), pinned to the v3.3.1 commit, to read `Crucible.Core.Tests.trx` from that run's artifact. Open the workflow run's **Summary** page to read the expanded **xUnit Tests** report, including totals, duration, individual test outcomes and failure messages/stack traces. The action rejects missing or unparseable reports and fails when tests failed. Its `fail-on-empty` setting covers missing report files; the native test runner enforces the minimum test count.
+
+`use-actions-summary: true` uses the action's existing Markdown summary renderer without creating API Check Runs. It works with read-only fork PR tokens and does not require `checks: write`, another workflow, a checkout in the reporting job or a custom TRX parser. The `ci-report` job runs after build success or failure, so failed tests can still produce a readable report. If an earlier build step prevents testing/artifact creation, reporting fails with the missing-results diagnostic.
 
 For a local report, first remove any previous `artifacts/test-results/Crucible.Core.Tests.trx`, then run:
 
 ```sh
-dotnet test --solution Crucible.slnx --configuration Release --no-build --results-directory "$PWD/artifacts/test-results" --report-xunit-trx --report-xunit-trx-filename Crucible.Core.Tests.trx
-pwsh -NoProfile -File scripts/Test-TestReport.ps1
+dotnet test --solution Crucible.slnx --configuration Release --no-build --results-directory "$PWD/artifacts/test-results" --report-xunit-trx --report-xunit-trx-filename Crucible.Core.Tests.trx --minimum-expected-tests 1
 ```
 
-Check both exit codes independently. Report validation intentionally accepts a structurally valid failed-test report so it can be uploaded; the test command owns the pass/fail result. Do not use VSTest's `--logger trx` with this runner. There is one test project today; use distinct report paths when adding modules.
+The test command owns the pass/fail result independently of rendering or upload. Do not use VSTest's `--logger trx` with this runner. There is one test project today; use distinct report paths when adding modules.
 
-On a workflow run page, inspect each job's logs and download the `test-results` artifact. Confirm TRX counters/test identity against the log, including a failing run. The single current smoke test proves Core assembly loading, not product behavior. A local pass does not verify hosted execution or artifact upload. If solution execution fails, diagnose it directly; do not hide it behind an automatic direct-assembly fallback.
+Verify the visible Summary report against the test logs, including a failing run; the raw `test-results` artifact remains available for tooling. The single current smoke test proves Core assembly loading, not product behavior. A local pass does not verify hosted execution, artifact delivery or presentation. If solution execution fails, diagnose it directly; do not hide it behind an automatic direct-assembly fallback.
 
 ### Merge protection
 
-Workflow files do not enable required checks. With explicit authorization, configure `main` protection using the check contexts actually produced by GitHub Actions: `ci-dotnet` and `ci-lint`. Proposed policy requires PRs, current branches and both checks, applies to administrators, and disallows force pushes/deletion without adding an approval-count requirement. Preserve any existing policy when applying this change.
+Workflow files do not enable required checks. With explicit authorization, configure `main` protection using the check contexts actually produced by GitHub Actions: `ci-dotnet`, `ci-lint` and `ci-report`. Proposed policy requires PRs, current branches and all three checks, applies to administrators, and disallows force pushes/deletion without adding an approval-count requirement. Preserve any existing policy when applying this change.
 
 After configuration, read back the active rules and check source, and observe a failing required check blocking an otherwise eligible PR. Draft status alone is not evidence of CI blocking. Restore a green final run; do not attempt a merge merely to test enforcement. Capture run/commit URLs, report evidence and remaining prerequisites on CRU-11 when authorized. Until those observations exist, required-check enforcement remains unverified.
 
@@ -113,6 +116,7 @@ Use temporary files or changes in an isolated worktree, inspect the diagnostic a
 | Replace it with `services: [` | YAML check fails with a syntax error. |
 | Use an invalid expression context in a workflow | actionlint fails with the context/line diagnostic. |
 | Temporarily change the smoke test's expected assembly name | Tests fail and a failure TRX is still produced. |
-| Validate a missing, empty, malformed or zero-execution TRX | Report validation exits nonzero. |
+| Report on missing or malformed TRX input | The reporting action exits nonzero. |
+| Select no matching tests with `--minimum-expected-tests 1` | The native test command exits nonzero. |
 
 Use real YAML files for failure probes. The pinned Prettier version can print a parse error yet exit successfully for malformed YAML supplied through stdin with `--check`; the repository commands check files and were verified to return nonzero. No invalid fixtures should remain in the normal lint inputs.

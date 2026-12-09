@@ -1,5 +1,15 @@
 # CRU-11: GitHub Actions build, test and lint gates
 
+## Reporting revision
+
+The user requested the existing `dorny/test-reporter` v3 action instead of custom TRX handling. Expected behavior: the `test-results` artifact produces a readable xUnit report in the workflow Summary on passing and failing test runs, without suppressing the original test failure. Use a separate artifact-reading `ci-report` job with `contents: read` and `actions: read`; summary mode keeps fork PRs read-only and avoids a default-branch-only reporting workflow. Pin v3.3.1 to its verified commit. Workleap, SDK/packages, deployment and remote protection remain unchanged.
+
+- [x] Verify upstream action inputs, summary-mode permissions, artifact paths and version pin.
+- [x] Remove the custom TRX validator and configure the existing reporter.
+- [ ] Update current documentation, PR description and lessons; distinguish superseded evidence below.
+- [ ] Verify real pass/fail TRX rendering, native zero-test failure, missing-report handling, lint and scoped diff; obtain independent review.
+- [ ] Commit/push to PR #5, verify the hosted readable report and update publication evidence.
+
 ## Review corrections
 
 - [x] Check current GitHub runner labels and explain the original OS pin.
@@ -37,7 +47,7 @@ Plan prepared December 9, 2026. The user subsequently requested subagent impleme
 | CRU-10, explicit prerequisite | Merged PR #4; parent recorded original/refreshed verification and debrief, set `Fixed` with user authorization and verified readback. | Resolved before implementation; no blocker. |
 | CRU-19, related testing ADR | Parent recorded acceptance of existing xUnit v3/MTP, reviewer Alex, decision date December 9, 2026; set `Fixed` with authorization and verified readback. | Decision accepted before runner-dependent work; preserve its revisit criteria. |
 | GitHub repository | `alexgoodswyfft/Crucible`, public, default `main`; authenticated access `ADMIN`. | Access is available; authorization remains separate. |
-| Actions | Enabled; all actions allowed; workflow token defaults to read-only, PR approvals disabled; zero workflows/runs. | Keep workflow permissions explicit; verify first actual PR run after publication is authorized. Selected-actions request returned 409 because all actions are allowed, not because CI is blocked. |
+| Actions | Planning-time inspection: enabled, all actions allowed, read-only default token, PR approvals disabled, no workflows/runs then. The original PR workflow has since passed in run `48329585460`. | Keep permissions explicit and verify the new reporting job on the updated PR. The planning selected-actions request returned 409 because all actions were allowed, not because CI was blocked. |
 | Protection | Classic protection returns 404, `Branch not protected`; rulesets and effective rules for `main` empty. | Configure only after explicit authorization; verify active rules and merge blocking. No protection is currently proven. |
 
 Prerequisites were resolved before dependent implementation began. The user authorized those two specific YouTrack reconciliations; further YouTrack or GitHub writes are not implied.
@@ -45,9 +55,9 @@ Prerequisites were resolved before dependent implementation began. The user auth
 ## Implementation checklist
 
 - [x] Resolve/recheck prerequisites, base and remote settings; give a scope check-in before coding.
-- [x] Add `.github/workflows/ci.yml` with the two jobs and controls below.
+- [x] Add `.github/workflows/ci.yml` with build/lint jobs and the dependent report job below.
 - [x] Add reproducible actionlint validation with pinned version/integrity and documented local usage.
-- [x] Enable bundled xUnit TRX output, report-presence validation and artifact upload without changing runner/packages.
+- [x] Enable bundled xUnit TRX output, native minimum-test-count enforcement, artifact upload and dorny reporting without changing runner/packages.
 - [x] Update `docs/quality.md` and README as needed for CI commands, reports, check names, limitations and protection setup.
 - [x] Run local positive/negative verification, restore probes and review the scoped diff.
 - [x] Obtain independent implementation review; resolve findings.
@@ -58,7 +68,7 @@ Prerequisites were resolved before dependent implementation began. The user auth
 
 ## Workflow specification
 
-One `CI` workflow, two parallel jobs with unique explicit names `ci-dotnet` and `ci-lint`. Require both directly. No matrix/aggregate job is needed for M0. Name steps separately to expose restore, format, analyzer-build, test and lint failures.
+One `CI` workflow with parallel `ci-dotnet` and `ci-lint` jobs plus dependent `ci-report`. The reporting job reads the current run's artifact after .NET success or failure. Propose all three as required checks once remote configuration is authorized. No matrix/aggregate job is needed for M0. Name steps separately to expose restore, format, analyzer-build, test, lint and reporting failures.
 
 ### Triggers, environment and permissions
 
@@ -68,7 +78,7 @@ One `CI` workflow, two parallel jobs with unique explicit names `ci-dotnet` and 
 - Install exact SDK `10.0.115` from `global.json`, preserving disabled roll-forward. Pin Node `24.14.0`, already verified with repository tooling; log installed versions.
 - Pin checkout, setup-dotnet, setup-node and upload-artifact to reviewed full commit SHAs with release comments. Resolve supported releases and verify SHAs during implementation; no floating tags/install scripts.
 - Set `permissions: contents: read`; checkout `persist-credentials: false`. Use `pull_request`; no `pull_request_target`, secrets, PR comments or `checks: write`.
-- Failure-propagating shell behavior; explicit job timeouts, initially 15 minutes each. No `continue-on-error` or severity/audit overrides.
+- Failure-propagating shell behavior; build/lint timeouts of 15 minutes and reporting timeout of five minutes. No `continue-on-error` or severity/audit overrides. Only reporting adds `actions: read` to download the artifact; all permissions remain read-only.
 - Initially omit dependency caching. setup-dotnet caching expects NuGet lockfiles, which are absent; do not expand lockfile policy for speculative savings. Revisit measured restore duration before adding caches.
 
 These choices follow [GitHub secure workflow guidance](https://docs.github.com/en/actions/reference/security/secure-use). Outside-contributor runs may need maintainer approval; record that prerequisite if encountered.
@@ -93,13 +103,15 @@ Use the bundled xUnit MTP reporter. Independent inspection of the existing CRU-1
 ```sh
 dotnet test --solution Crucible.slnx --configuration Release --no-build \
   --results-directory "$PWD/artifacts/test-results" \
-  --report-xunit-trx --report-xunit-trx-filename Crucible.Core.Tests.trx
+  --report-xunit-trx --report-xunit-trx-filename Crucible.Core.Tests.trx \
+  --minimum-expected-tests 1
 ```
 
 - Verify argument forwarding and actual output location before wiring upload. Avoid VSTest `--logger trx` and newer SDK report-layout assumptions.
-- After tests execute, require expected nonempty, parseable TRX on success and failure. One test project exists today; revisit unique paths when more modules appear.
-- Upload only reports with seven-day retention after tests execute, including failures, excluding cancellation. Missing reports must fail validation; successful upload never erases a failed test exit status.
-- Download/inspect report counters and test identity against logs for passing and failing runs. Artifact plus job logs supplies reporting without another privileged service.
+- Use MTP's native `--minimum-expected-tests 1` policy; do not maintain a custom zero-test/TRX validator. One test project exists today; revisit unique paths when more modules appear.
+- Upload only reports with seven-day retention after tests execute, including failures, excluding cancellation. Missing files fail upload/reporting; successful reporting never erases a failed test exit status.
+- Use dorny/test-reporter v3.3.1 at verified commit `cfe4f467e06cc05e761e95598cef167f4cdde525`, artifact `test-results`, ZIP entry `Crucible.Core.Tests.trx`, parser `dotnet-trx`, expanded Actions Summary titled `xUnit Tests`, `fail-on-error: true` and `fail-on-empty: true`. No checkout, write permission or default-branch reporting workflow is needed. Its empty-input check covers missing report files; MTP enforces executed test count.
+- Inspect the readable Summary, counters, test identity and failure details against logs and the retained artifact. Report success/failure, not only artifact existence.
 - Do not silently fall back to direct assembly execution if CI solution tests fail. Use it diagnostically and record both outcomes separately. The current single smoke test proves assembly loading only.
 
 See [xUnit MTP guidance](https://xunit.net/docs/getting-started/v3/microsoft-testing-platform) and [Microsoft reporting guidance](https://learn.microsoft.com/en-us/dotnet/core/testing/microsoft-testing-platform-test-reports). Installed version help is authoritative for the proposed flags.
@@ -127,7 +139,7 @@ Explain this developer-tool choice on CRU-11, including alternatives/revisit cri
 
 | Acceptance criterion | Required evidence |
 | --- | --- |
-| Representative PR validated | Draft PR to `main`; run URL, head/tested SHA, event, runner/tool versions, both expected contexts. No real run exists yet. |
+| Representative PR validated | Draft PR #5 targets `main`; original run `48329585460` passed both initial contexts. Record the updated SHA, runner/tool versions and all three contexts after the reporting revision. |
 | Passing results/reports verified | Green jobs; download/inspect artifact and verify assembly-loading test/counters, retention and URLs. |
 | Failing check visible | Authorized temporary PR commits with a failing assertion and representative lint/Workleap violations; capture failed jobs/steps and failed-test report. Restore via follow-up commits, without force-push. |
 | Failure blocks merge where configured | After protection authorization, read active rules and inspect PR mergeability with a failing required check. Distinguish CI blocking from draft status, conflicts or review requirements. Never attempt a merge as a test; separately authorize marking ready if needed for observation. |
@@ -136,7 +148,7 @@ Explain this developer-tool choice on CRU-11, including alternatives/revisit cri
 
 ### Proposed merge protection
 
-After checks exist, prepare a classic protection rule for `main`; there are currently no classic rules or rulesets. Preserve any policy introduced meanwhile. Require PRs with zero additional approval-count requirements, both observed `ci-dotnet`/`ci-lint` contexts from GitHub Actions, current branches and administrator enforcement. Disallow force pushes/deletion. Do not add review-count, signing or merge-queue policies implicitly.
+After checks exist, prepare a classic protection rule for `main`; there were no classic rules or rulesets at inspection. Preserve any policy introduced meanwhile. Require PRs with zero additional approval-count requirements, observed `ci-dotnet`/`ci-lint`/`ci-report` contexts from GitHub Actions, current branches and administrator enforcement. Disallow force pushes/deletion. Do not add review-count, signing or merge-queue policies implicitly.
 
 Read back exact rule/check source. [GitHub protection guidance](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches) explains admin bypass defaults and unique check names. Public repositories support protection on Free; recheck plan eligibility if visibility changes.
 
@@ -179,10 +191,10 @@ Recommended controls: standard Linux for M0, PR cancellation, timeouts, no dupli
 
 ## Planning review and handoff
 
-- Research supports two jobs, existing Workleap gates and bundled reports without unnecessary packages, caches or an OS matrix.
+- Initial research supported two jobs and bundled reports; the user subsequently requested readable reporting through the existing dorny action. The reporting revision above is the current design.
 - At planning time CRU-10 and CRU-19 were unresolved; the parent reconciled both with explicit authorization before dependent implementation. Their former status must not be read as a current blocker.
 - Planning verification below remains historical evidence for the plan document. Current implementation evidence is recorded separately at the end.
-- CRU-11 YouTrack updates, live workflow runs and protection remain pending authorization. Expected public compute cost is zero on the selected standard runners.
+- CRU-11 YouTrack updates and protection remain pending authorization. PR publication was authorized, the initial hosted workflow passed, and verification of the reporting revision will use that same PR. Expected public compute cost is zero on the selected standard runners.
 
 ### Completed planning verification
 
@@ -236,7 +248,9 @@ CRU-19 was set to `Fixed` after the parent recorded the following accepted decis
 
 The prerequisite preparation itself changed only this document and ignored verification artifacts. The parent subsequently performed only the specifically authorized prerequisite issue updates. Local CI changes followed that resolution.
 
-## Implementation review and evidence
+## Historical initial implementation and evidence
+
+The following evidence describes the original implementation at `9150474`, before the user requested the existing reporting action. Its custom validator was removed in the reporting revision; those validation commands are historical and are not current repository instructions.
 
 ### Scope and decisions
 
@@ -300,4 +314,11 @@ At local verification handoff, no CI publication/run, artifact upload/download o
 - [x] Review the final scoped diff, including runner and portable-path corrections, against the completed local evidence.
 - [x] Prepare an authorized draft PR with behavior, validation and outstanding live/protection verification clearly separated.
 
-Prepared CRU-11 evidence, pending authorization to post: local implementation on `feature/cru-11-actions-gates` adds two SHA-pinned standard Ubuntu jobs, preserves Workleap 2.0.9 and full Release/audit policy, checks Markdown/YAML/Actions, and generates validated failure-preserving seven-day TRX artifacts. All configured local gates pass; CI-detected Release build has zero warnings/errors and tests pass 1/1. Targeted negative probes fail as expected and are restored. Parent review found no actionable issues and independently exercised both scripts on Ubuntu. Four existing low development-only npm advisory entries remain documented. CRU-10 and CRU-19 were resolved with explicit authorization before implementation. Hosted runs, artifact delivery, required-check configuration and merge-blocking proof remain pending. Learning: prove failure propagation and report handling separately; local CI detection and Linux script tests do not replace live GitHub evidence.
+## Reporting revision verification
+
+- Original PR #5 run `48329585460` passed both hosted checks. Its downloaded `test-results` artifact contains `Crucible.Core.Tests.trx` at the ZIP root, confirming the action's configured path. That run established artifact delivery, but it had no readable report.
+- Verified the dorny v3.3.1 tag's peeled commit, reviewed its summary/Check Run branches and artifact provider, and selected summary mode with read-only permissions. This follows the user-selected tool; no product architecture or NuGet dependency changed.
+- Executed the pinned action's bundled JavaScript locally with runner-style inputs and a precreated summary file, using actual passing and failing TRX data. Passing report exited 0; failed report exited 1 while producing readable Markdown containing the test name, assertion message and stack trace. Missing/malformed report inputs each exited 1. The local test used file input rather than artifact download; the hosted job must verify artifact mode and rendered presentation.
+- The exact solution invocation with `--minimum-expected-tests 1` passed 1/1 on SDK 10.0.115. Selecting a nonexistent test class exited 8 with the native minimum-test-count/no-tests diagnostic. No source edits or custom parser were needed.
+- Markdown/YAML/actionlint and whitespace checks passed after replacing the workflow steps. Historical custom-validator probes above are superseded, not evidence that the new reporting job has run.
+- Independent revision review found no actionable workflow issue. Corrected its two stale planning-time status statements so they no longer conflict with the successful original hosted run. Hosted verification of the new report remains pending. No protection changes or YouTrack writes are authorized by this reporting revision.
