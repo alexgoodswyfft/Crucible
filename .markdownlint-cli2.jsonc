@@ -1,0 +1,9 @@
+{
+  "globs": ["**/*.md"],
+  "gitignore": true,
+  "config": {
+    "default": true,
+    // Prose is soft-wrapped; tables and command examples must not require mass reflow.
+    "MD013": false
+  }
+}

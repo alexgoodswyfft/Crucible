@@ -3,6 +3,7 @@
 **/obj/
 **/TestResults/
 artifacts/
+node_modules/
 *.trx
 *.coverage
 *.coveragexml

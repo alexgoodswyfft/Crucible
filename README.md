@@ -30,6 +30,10 @@ dotnet tests/Crucible.Core.Tests/bin/Debug/net10.0/Crucible.Core.Tests.dll
 
 Run the placeholder CLI with `dotnet run --project src/Crucible.Cli`.
 
+## Quality checks
+
+Use [the quality guide](docs/quality.md) for the complete Release build/test, C# formatting, Markdown and YAML checks. Documentation checks require Node.js 22 or newer and the committed npm lockfile. Workleap's .NET conventions are applied to all projects; Release builds treat warnings as errors.
+
 ## Solution layout
 
 | Project | Responsibility |
