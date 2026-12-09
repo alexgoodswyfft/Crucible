@@ -1,0 +1,23 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# Workleap supplies C# indentation, conventions and diagnostic severities.
+[*.{csproj,props,targets,slnx,json,jsonc,yml,yaml}]
+indent_style = space
+indent_size = 2
+
+[NuGet.Config]
+indent_style = space
+indent_size = 2
+
+[*.md]
+indent_style = space
+indent_size = 2
+
+# Markdown permits two trailing spaces for a hard line break.
+trim_trailing_whitespace = false

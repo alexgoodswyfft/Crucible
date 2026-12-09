@@ -30,8 +30,8 @@ These instructions apply throughout the repository. Read the [README](README.md)
 ## Coding standard
 
 - Use [Workleap .NET Coding Standards](https://github.com/workleap/wl-dotnet-codingstandards) as Crucible's C# coding standard. Prefer its conventions over a separate hand-maintained style guide.
-- Mechanical adoption belongs to CRU-10: pin `Workleap.DotNet.CodingStandards` through `Directory.Packages.props`, apply it consistently to the relevant projects, and document deterministic formatting/lint commands and diagnostic severities. CRU-9 selects the standard; the package is not yet installed and its rules are not yet enforced.
-- Workleap supplies C# formatting/conventions and analysis rules. Its documented default reports warnings in development and treats them as errors in Release. Verify the adopted package version's behavior; do not weaken quality gates merely to obtain a passing build.
+- `Workleap.DotNet.CodingStandards` is pinned through `Directory.Packages.props` and applied privately to all .NET projects through `Directory.Build.props`. Follow [the quality guide](docs/quality.md) for deterministic formatting/lint commands, severity policy and tooling limitations.
+- Workleap supplies C# formatting/conventions and analysis rules. Warnings are reported in development and treated as errors in Release/CI. Verify behavior when upgrading and keep the quality guide current; do not weaken quality gates merely to obtain a passing build.
 - Keep the SDK pin in `global.json`, shared settings in `Directory.Build.props` and package versions in `Directory.Packages.props`. Workleap does not choose the target framework, language version, nullable settings or implicit usings; preserve these project choices unless the task requires a reviewed change.
 - Keep non-C# formatting/lint policy explicit in repository configuration; Workleap does not cover those file types. Prefer automated formatting over manual style churn once tooling is configured.
 - Justify any diagnostic suppression or configuration override at the narrowest practical scope. Explain the reason and when it can be removed; do not globally silence a rule for one exception.
@@ -43,13 +43,16 @@ These instructions apply throughout the repository. Read the [README](README.md)
 - Use the pinned SDK and the existing xUnit v3 / Microsoft.Testing.Platform setup. From the repository root, the build/test baseline is:
 
   ```sh
-  dotnet restore Crucible.slnx
+  npm ci --ignore-scripts
+  dotnet restore Crucible.slnx -p:Configuration=Release
+  dotnet format Crucible.slnx --verify-no-changes --no-restore
+  npm run lint
   dotnet build Crucible.slnx --configuration Release --no-restore
   dotnet test --solution Crucible.slnx --configuration Release --no-build
   git diff --check
   ```
 
-- Run the configured formatting, analyzer and lint checks once CRU-10 supplies them. Until then, state the tooling gap; do not describe a build as proof that Workleap rules or Markdown/YAML lint passed.
+- Run every configured check from the quality guide. The format check, Release analyzer build and Markdown/YAML checks cover different failures; do not describe one as proof that another passed. YAML checks cover parsing/formatting, not schema or workflow semantics.
 - If runner inter-process communication is blocked by the environment, run the built test assembly directly using the matching configuration, for example `dotnet tests/Crucible.Core.Tests/bin/Release/net10.0/Crucible.Core.Tests.dll`. Record the blocked command and fallback result separately. The current smoke test proves assembly loading only.
 - Review the final diff against acceptance criteria, compare before/after behavior when relevant, and verify fixes using tests or logs. Report exact commands and outcomes, including skipped or blocked checks. Never claim a check passed without evidence; do not treat unrelated failures as successful verification.
 - Required CI build, test and lint checks must pass before merge once configured. Local checks do not prove CI or branch protection works. Keep implementation, local verification, review, CI and merge status distinct.
