@@ -32,7 +32,9 @@ Run the placeholder CLI with `dotnet run --project src/Crucible.Cli`.
 
 ## Quality checks
 
-Use [the quality guide](docs/quality.md) for the complete Release build/test, C# formatting, Markdown and YAML checks. Documentation checks require Node.js 22 or newer and the committed npm lockfile. Workleap's .NET conventions are applied to all projects; Release builds treat warnings as errors.
+Use [the quality guide](docs/quality.md) for the complete Release build/test, C# formatting, Markdown/YAML and GitHub Actions checks. Quality tooling requires Node.js 22 or newer, PowerShell 7 and the committed npm lockfile. Workleap's .NET conventions are applied to all projects; Release builds treat warnings as errors.
+
+The [CI workflow](.github/workflows/ci.yml) defines `ci-dotnet` and `ci-lint` checks for PRs targeting `main` and pushes to `main`, using standard Ubuntu runners. Test reports are retained for seven days. Required-check protection is a separate repository setting; the quality guide describes its configuration and verification.
 
 ## Solution layout
 

@@ -5,9 +5,10 @@
     "node": ">=22"
   },
   "scripts": {
-    "lint": "npm run lint:markdown && npm run lint:yaml",
+    "lint": "npm run lint:markdown && npm run lint:yaml && npm run lint:actions",
     "lint:markdown": "markdownlint-cli2",
     "lint:yaml": "prettier --check \"**/*.{yml,yaml}\" --no-error-on-unmatched-pattern",
+    "lint:actions": "pwsh -NoProfile -File scripts/Invoke-ActionLint.ps1",
     "format:yaml": "prettier --write \"**/*.{yml,yaml}\" --no-error-on-unmatched-pattern"
   },
   "devDependencies": {

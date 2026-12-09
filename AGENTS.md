@@ -22,7 +22,8 @@ These instructions apply throughout the repository. Read the [README](README.md)
 ## Worktree and change hygiene
 
 - Inspect branch, worktrees and `git status` before editing. Preserve existing user changes; use an isolated worktree when the checkout contains unrelated work or concurrent tasks.
-- Use a task-specific `feature/` branch unless the user requests another convention. In Codex desktop, create worktrees under `C:/Users/Alex/.codex/worktrees/<task>/crucible` and attach the checkout to the chat.
+- Use a task-specific `feature/` branch unless the user requests another convention. In Codex desktop, use the host-configured worktree root with a `<task>/crucible` suffix and attach the checkout to the chat.
+- Use repository-relative paths in committed documentation and evidence. Keep machine-specific checkout paths in the chat or local tooling state.
 - Review the diff before committing. Stage only the task's files or hunks. Do not reset, clean, discard, force-push or delete another task's branch/worktree to make the checkout tidy.
 - Keep generated build outputs, credentials and local environment files out of commits. Do not expose secrets in logs, fixtures or handoff notes.
 - Keep commits and PRs scoped and traceable to the `CRU-*` task. Include only meaningful changes; avoid incidental formatting and line-ending churn. When authorized to open a PR, default to draft and describe behavior, scope and verification.
