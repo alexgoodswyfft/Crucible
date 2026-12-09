@@ -6,9 +6,9 @@ The user requested the existing `dorny/test-reporter` v3 action instead of custo
 
 - [x] Verify upstream action inputs, summary-mode permissions, artifact paths and version pin.
 - [x] Remove the custom TRX validator and configure the existing reporter.
-- [ ] Update current documentation, PR description and lessons; distinguish superseded evidence below.
-- [ ] Verify real pass/fail TRX rendering, native zero-test failure, missing-report handling, lint and scoped diff; obtain independent review.
-- [ ] Commit/push to PR #5, verify the hosted readable report and update publication evidence.
+- [x] Update current documentation, PR description and lessons; distinguish superseded evidence below.
+- [x] Verify real pass/fail TRX rendering, native zero-test failure, missing-report handling, lint and scoped diff; obtain independent review.
+- [x] Commit/push to PR #5, verify hosted artifact parsing and readable Summary generation, and update publication evidence.
 
 ## Review corrections
 
@@ -321,4 +321,6 @@ At local verification handoff, no CI publication/run, artifact upload/download o
 - Executed the pinned action's bundled JavaScript locally with runner-style inputs and a precreated summary file, using actual passing and failing TRX data. Passing report exited 0; failed report exited 1 while producing readable Markdown containing the test name, assertion message and stack trace. Missing/malformed report inputs each exited 1. The local test used file input rather than artifact download; the hosted job must verify artifact mode and rendered presentation.
 - The exact solution invocation with `--minimum-expected-tests 1` passed 1/1 on SDK 10.0.115. Selecting a nonexistent test class exited 8 with the native minimum-test-count/no-tests diagnostic. No source edits or custom parser were needed.
 - Markdown/YAML/actionlint and whitespace checks passed after replacing the workflow steps. Historical custom-validator probes above are superseded, not evidence that the new reporting job has run.
-- Independent revision review found no actionable workflow issue. Corrected its two stale planning-time status statements so they no longer conflict with the successful original hosted run. Hosted verification of the new report remains pending. No protection changes or YouTrack writes are authorized by this reporting revision.
+- Independent revision review found no actionable workflow issue. Corrected its two stale planning-time status statements so they no longer conflict with the successful original hosted run. No protection changes or YouTrack writes are authorized by this reporting revision.
+- Published revision `2e64641` to [PR #5](https://github.com/alexgoodswyfft/Crucible/pull/5). [Hosted run `48361177518`](https://github.com/alexgoodswyfft/Crucible/actions/runs/48361177518) passed `ci-dotnet`, `ci-lint` and `ci-report` on Ubuntu 26.04. The report job used read-only permissions, downloaded the current run's artifact, read its TRX and successfully wrote the expanded `xUnit Tests` Summary: 1 passed, 0 failed, 0 skipped, with the test identity and durations. Its logs confirm the generated report content. A signed-out browser confirmed job success but did not expose the rendered Summary body; authenticated UI inspection was unavailable in that browser session. The run link is the reviewer-facing report location.
+- Current docs point to the workflow Summary and retained artifact; the obsolete custom validator is deleted. Hosted deliberately failing-test/fork-PR scenarios, required-check enforcement, merge-blocking observation and merge remain separate CRU-11 acceptance work. Local failing-report and no-tests evidence does not claim those hosted scenarios passed.
