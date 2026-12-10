@@ -12,6 +12,7 @@ The current repository contains the .NET solution, a placeholder CLI and a test 
 - [Ticket implementation skill](.agents/skills/crucible-implement-ticket/SKILL.md) delivers assigned CRU work with scoped checks and evidence; invoke `$crucible-implement-ticket` or select it in a supported skill selector.
 - [PR creation skill](.agents/skills/crucible-create-pr/SKILL.md) prepares traceable PRs and publishes drafts when authorized; invoke `$crucible-create-pr` or select it in a supported skill selector.
 - [PR review skill](.agents/skills/crucible-review-pr/SKILL.md) assesses a PR against tickets, decisions and standards; invoke `$crucible-review-pr` or select it in a supported skill selector. Reviews are read-only by default.
+- [Architecture decision skill](.agents/skills/crucible-adr/SKILL.md) evaluates alternatives and prepares learning-oriented ADR proposals; invoke `$crucible-adr` or select it in a supported skill selector. Recording a decision requires scoped authorization and does not imply maintainer acceptance.
 - [Roadmap milestones](ROADMAP.md#milestones) define the capabilities and exit gates from engineering bootstrap through the local MVP and beyond.
 - [M0 engineering bootstrap](ROADMAP.md#m0-bootstrap-scope) defines the foundation for delivery.
 

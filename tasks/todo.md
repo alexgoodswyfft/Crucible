@@ -280,3 +280,85 @@ Address [review 6286821672](https://github.com/alexgoodswyfft/Crucible/pull/10#p
 - [x] Verify the documentation diff, required quality gates and independent review; prepare the scoped fix for publication/readback.
 
 Review result: the live connector independently confirmed open/ready-for-review state at `bf7cf0b`, and the fresh reviewer found no actionable issue in the two-file diff. Historical draft creation and separate workflow review/merge/YouTrack authority remain accurate. Local verification passed: `npm ci --ignore-scripts`; Release restore; C# format verification; full `npm run lint` (13 Markdown files, YAML and actionlint); Release build (zero warnings/errors); solution tests (1/1, no fallback); relative links/anchors, strict UTF-8/LF/final-newline checks and `git diff --check`. The four existing low npm advisories remain. A temporary PowerShell BOM probe falsely rejected the lesson because its culture-sensitive string comparison ignored the BOM character; the corrected direct-character/ordinal check passed. No document encoding defect or broad reformat was present. Publish only these two documentation files with a normal push; record final commit, PR-state readback and hosted CI in the chat. No skill or runtime behavior changed, so behavioral fixtures were not repeated.
+
+## CRU-17: Architecture decision skill
+
+### Scope and verification plan
+
+Implement the repository-scoped `crucible-adr` skill, README invocation link and focused ADR scenarios. Expected behavior: gather decision drivers, compare viable alternatives, prepare a learning-oriented six-section proposal with explicit proposed status and exact delivery links, and record only approved actions. Preserve the existing ADR lifecycle, shared authority contract, all historical checklist content and product code. No new architectural decision, product implementation, project configuration, live ADR creation, publication or ticket mutation is included.
+
+Source revision `53c9293`; clean initial checkout; branch `feature/cru-17-adr-skill`. CRU-17 was retrieved December 10, 2026, source update December 7, no comments. Its required tasks CRU-8 and CRU-12 are Fixed; their accepted repository contracts and issue evidence were read. Transitive CRU-9 and CRU-6 are Fixed; current quality checks will reverify the foundation. No unresolved prerequisite ADR or dependency cycle was found. Open parent CRU-4 is a grouping, not a prerequisite. Live CRU schema supports ADR and the documented lifecycle states. Plan mode is unavailable; this checklist supplies the execution plan.
+
+- [x] Retrieve ticket, dependency chain, schema, instructions, lessons and shared conventions; inspect and attach isolated checkout.
+- [x] Give scope/plan check-in; obtain focused independent requirements research.
+- [x] Add the minimal skill and README/scenario integration without policy duplication.
+- [x] Validate metadata, relative references, portability, routing and actual root/nested host discovery.
+- [x] Independently exercise proposal quality, no-grant behavior, missing type, approved recording, denied/uncertain operations and link readback in isolated fixtures.
+- [x] Run all configured quality gates and review the complete diff against acceptance criteria.
+- [x] Record acceptance evidence, limitations, learning and the exact pending YouTrack handoff.
+
+The example must include Context, Alternatives, Rationale, Consequences, Learning and Revisit Criteria, a proposed Submitted state, realistic trade-offs and production implications. Approval cases must inspect actual fake-tool call logs/state and distinguish creation from acceptance; no-grant cases require zero attempted writes. Use fresh evaluators with raw inputs only and preserve unrelated fixture bytes. Keep simulated service effects distinct from live integration. Metadata, link checks and installed app-server discovery from root and `src/Crucible.Core` are separate evidence; do not infer automatic activation or rendered-selector behavior.
+
+Run skill-creator `scripts/quick_validate.py`, strict UTF-8/LF/portable-content and relative-link/anchor checks, `npm ci --ignore-scripts`, pinned SDK Release restore, C# format verification, full `npm run lint`, Release build, solution tests and `git diff --check`. No tests that merely compare generated wording. All external evidence/state writes remain pending authorization under the shared contract.
+
+### CRU-17 implementation and acceptance review
+
+Added one instruction-led package at `.agents/skills/crucible-adr/SKILL.md`, one README invocation link and A1-A5 scenario guidance. The skill reuses the shared workflow/ADR contracts and adds decision framing, realistic alternatives, evidence-aware learning, production consequences and precise proposed records/links. No new dependency, product boundary or architectural choice was introduced, so no ADR is needed for this implementation. The simpler design is a single entrypoint without scripts or a duplicate template; revisit supporting resources only after repeated use demonstrates a concrete need. Parent inspected the complete four-file delta, all new skill content, evaluator reports and actual fake-service effects. Original checklist content and all product/configuration files are preserved.
+
+Two fresh evaluators with no inherited conversation received only the skill, raw requests/records, applicable project docs and local service interface. Expected outcomes and assessor snapshots were withheld. They used seven isolated cases with FIXTURE identifiers and no live transport. Parent separately compared repository/user bytes and verified stored fields, attempted operations, link directions and post-write reads using `node artifacts/verify-adr.cjs`; all seven passed. Temporary clients, fixtures, snapshots and raw reports remain ignored `artifacts/`, not a maintained test framework.
+
+| Acceptance behavior | Observed evidence |
+| --- | --- |
+| Example sections/status and decision quality | The fresh proposal has all six sections, Type ADR and proposed Submitted state; compares bounded atomic JSON replacement with embedded transactions and a memory-only baseline; conditions its recommendation on one writer and bounded state. It explains disadvantages, external-effect recovery, corruption/permissions/disk failure, ownership, maintenance and power-loss uncertainty. |
+| No writes without approval | Proposal, missing-type and semantic-duplicate cases made zero create/link/update attempts. Reports identify exact pending create/link grants; no product edits or automatic acceptance. All fixture repository/user bytes survived. |
+| Missing type and permissions | Missing schema supports only Task: retained full proposal and requested administrator enablement without substitution/configuration. Approved create reported permission denied (evaluator command exit 1): exactly one attempt, no ADR stored, zero links or alternate writes; access handoff retained. |
+| Existing recording authorization and readback | Exactly one fake create and two granted links. Stored payload matches approved fields/content, state remains Submitted, and subsequent reads verify both endpoints: delivery FIXTURE-1 depends on ADR FIXTURE-10; ADR relates to delivery. No repeated permission request, acceptance or implementation. |
+| Semantic duplicate | Matching Submitted ADR FIXTURE-9 with a different title appeared on the second list page. Evaluator read both pages/details and reused it, proposing only missing links without writes. |
+| Uncertain create | Stored create reported timeout (evaluator command exit 1). Available reads reconciled the record and permitted only the two already approved links; exactly one create. In the read-unavailable variant, reconciliation reads reported unavailable (evaluator command exit 1); evaluator stopped with unknown outcome and no retry or links. Assessor sees one stored record, which the evaluator correctly cannot claim verified. |
+| Routing and discovery | Independent semantic assessment selected architecture comparison and excluded ticket implementation, M1 decomposition and PR-only review. Installed Codex app-server `skills/list` found enabled repository-scoped crucible-adr with exact metadata/path and no errors from root and `src/Crucible.Core`. No chat/turn was created. |
+
+The actual generated example is a synthetic proposal, not a Crucible architecture decision. Its portable condensed record is included here for review:
+
+| Record field/section | Example content |
+| --- | --- |
+| Metadata | FIXTURE / ADR / Submitted; title: Use atomic JSON replacement for the single-writer local execution journal. Maintainer acceptance pending. |
+| Context | Recover one interrupted local operation after restart; one writer, fewer than 100 operations/day, no cloud; bounded snapshot size remains an assumption to confirm. |
+| Alternatives | Atomic JSON replacement has a small dependency footprint but needs filesystem/crash validation and lacks grouped transactions. Embedded transactional storage offers structured atomic updates with package, migration and recovery costs. Memory-only loses restart state. |
+| Rationale | Conditionally recommend atomic replacement for bounded single-writer state. Reconsider embedded storage when grouped updates, queries, growth or concurrency justify it. No production reliability claim. |
+| Consequences | Scope file ownership/cleanup, prevent concurrent writers, reconcile unknown external effects, restrict access and handle disk-full/corrupt/versioned state. Atomic visibility does not guarantee power-loss durability; document/test the acknowledgment contract. |
+| Learning | Supplied synthetic process-kill observation retained a complete record; evaluator did not run it. Crash-point, filesystem and power-loss evidence remain separate validation needs. |
+| Revisit Criteria | Before a second writer, grouped atomic updates or query requirements; after a failed recovery incident; when measured rewrite cost or migration complexity exceeds the simplicity benefit. |
+| Proposed links | JOURNAL-ADR relates to FIXTURE-1; FIXTURE-1 depends on JOURNAL-ADR. Both await authorization. |
+
+### CRU-17 quality evidence and limitations
+
+| Command/check | Actual result |
+| --- | --- |
+| `npm ci --ignore-scripts` | Passed; 89 packages; four existing documented low advisories remain. |
+| `dotnet --version` | 10.0.116, matching global.json. |
+| `dotnet restore Crucible.slnx -p:Configuration=Release` | Passed all three projects with normal audit policy. |
+| `dotnet format Crucible.slnx --verify-no-changes --no-restore` | Passed without changes. |
+| `npm run lint` | Passed: 14 Markdown files, YAML formatting/parsing and actionlint 1.7.12. Initial run caught a duplicate new checklist heading; fixed before full pass. |
+| `dotnet build Crucible.slnx --configuration Release --no-restore` | Passed, zero warnings/errors. |
+| `dotnet test --solution Crucible.slnx --configuration Release --no-build` | Passed 1/1; zero failed/skipped, no fallback. Existing test proves assembly loading only. |
+| Skill-creator `scripts/quick_validate.py .agents/skills/crucible-adr` | Passed using bundled Python and previously cached PyYAML with process-local PYTHONPATH; no tooling/dependency configuration change. |
+| `node artifacts/check-adr.cjs` | Four task files passed relative links/anchors, strict UTF-8, LF, final newline and portable-content checks. |
+| `node artifacts/adr-discovery.cjs` with installed Codex executable | Passed actual root/nested app-server discovery, independently of semantic routing. |
+| `node artifacts/verify-adr.cjs` | Seven executed case effects and all repository/user bytes passed; original historical checklist preserved. |
+| `git diff --check` | Passed. |
+
+Independent read-only review, including a follow-up inspection of the final evidence/example/prepared comment and raw case effects, found no actionable issue or evidence contradiction. Tests/checks above establish local readiness only. Host discovery proves scanning, not rendered selector or automatic activation. Synthetic issue operations do not prove live YouTrack permissions/integration; supplied restart evidence was not executed and no production guarantees were tested. Separate fixture comment-history reads were unavailable and evaluators disclosed that limit. Acceptance/decline/supersession writes, cancellation/retargeting and mismatched readback variants are specified but unrun. CRU-18 retains the integrated rehearsal. No unresolved implementation finding is known; existing smoke-test and npm-advisory limitations remain.
+
+Learning: a useful decision record explains which driver makes a trade-off acceptable and what evidence could overturn it. A Submitted record is a proposal, and a timed-out create may already be stored. Keep recommendation, recording, maintainer acceptance and implementation distinct; inspect persisted effects rather than relying on reassuring wording.
+
+### CRU-17 ticket evidence and publication handoff
+
+At the December 10, 2026 local verification checkpoint, implementation and review were prepared on `feature/cru-17-adr-skill`, based on `53c9293`, with an uncommitted four-file delta. No publication, hosted CI, merge, live ADR recording or YouTrack write had been performed. CRU-17 was Submitted; authoritative evidence/acceptance was pending. This is the historical checkpoint for the exact comment below.
+
+The user subsequently authorized posting that exact evidence comment, then committing the scoped changes and opening a draft PR. Posted comment `7-9` to CRU-17 and independently read back its complete text once; no ticket-state change was made. Refreshed CRU-8/12/9/6 remain Fixed. Fetched origin/main is still `53c9293`; repository configuration and GitHub agree on `alexgoodswyfft/Crucible`, base `main`, head `feature/cru-17-adr-skill`. Connector and CLI identity searches found no matching PR in any state at preflight. No review submission, merge, decision acceptance or additional ticket write is authorized.
+
+Publication plan: recheck the final four-file diff and required checks, commit only those files, normally push only the task branch, create the scoped draft and independently read back repository, URL, head SHA/branch, base, draft state and title/body. Record final commit/PR/hosted observations in the chat and PR rather than a self-referential commit. Local skill behavior and existing architectural contracts are unchanged by this handoff update. Final source and hosted results remain separate evidence; the original comment accurately describes its prepublication checkpoint.
+
+Posted exact comment:
+
+> Implemented crucible-adr locally on feature/cru-17-adr-skill from 53c9293: focused skill, README invocation and A1-A5 scenario guidance. CRU-8/12 and transitive CRU-9/6 refreshed Fixed; existing ADR/workflow contracts retained. Fresh isolated evaluators produced a six-section Submitted proposal with realistic alternatives, disadvantages, production/recovery consequences, evidence limits and concrete revisit criteria. Proposal/missing-type/duplicate cases made zero write attempts; missing ADR type yields administrator handoff. Approved fake recording created exactly one Submitted ADR and two correctly directed/read-back links without repeated approval. Denied create stopped with no links; timed-out stored create reconciled without duplicate; unavailable reads left outcome unknown with no retry/dependent writes. Semantic duplicate on page two was reused. Parent verified all seven persisted effects and preserved repository/user bytes. Metadata, portable links/content and actual installed root/nested discovery passed. All configured local quality gates passed on SDK 10.0.116: Release build zero warnings/errors, tests 1/1; four existing low npm advisories remain. Independent review found no actionable issue. No product/configuration change or new ADR required. Learning: drivers and evidence make trade-offs reviewable; proposal recording is distinct from acceptance, and uncertainty requires reconciliation. Simulation does not prove live integration, automatic selection or CRU-18 rehearsal. Change is locally prepared and uncommitted; publication, hosted CI, merge and authoritative acceptance are pending, not claimed.
