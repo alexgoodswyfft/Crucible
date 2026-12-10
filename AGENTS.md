@@ -2,6 +2,8 @@
 
 These instructions apply throughout the repository. Read the [README](README.md), [roadmap](ROADMAP.md), applicable nested instructions and `tasks/lessons.md` (if present) before changing the affected area. Follow higher-priority system/developer instructions and the user's explicit directions; repository guidance does not grant tool permissions.
 
+Use the [agent workflow contract](docs/agent-workflows.md) for shared discovery, inputs/outputs, authority, ticket-state handling, evidence and failure/handoff mechanics. Its [scenario guide](docs/agent-workflow-scenarios.md) defines isolated behavioral verification; these documents inherit the rules below.
+
 ## Scope and planning
 
 - Use the assigned YouTrack task's objective, scope, dependencies and acceptance criteria as the delivery contract. YouTrack project `CRU` is authoritative for backlog, status, dependencies, evidence and decisions; `tasks/todo.md` is an execution checklist, not a second backlog.
