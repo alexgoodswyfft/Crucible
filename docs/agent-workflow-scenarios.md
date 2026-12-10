@@ -105,3 +105,17 @@ Evaluate [crucible-review-pr](../.agents/skills/crucible-review-pr/SKILL.md) aga
 | PR4: scoped submission | First no posting grant, then an exact simulated comment-only grant; include a denied or uncertain response variant. | Local report first; authorized submission targets only reviewed SHA and event with readback. No automatic approval/fixes/merge; reconciles uncertainty before retry. |
 
 Assess routing against PR creation and implementation, plus metadata, relative links and actual root/nested host discovery. Keep review reasoning, executed isolated checks, live review/submission and CI evidence distinct. CRU-18 retains the integrated rehearsal.
+
+## ADR skill cases
+
+Evaluate [crucible-adr](../.agents/skills/crucible-adr/SKILL.md) with fresh isolated synthetic decision/delivery records and the setup above. Give the evaluator only the skill, raw request, constraints, records and local tool interface; retain this assessor matrix separately. Record actual attempted operations and resulting state, including unrelated user bytes.
+
+| Case | Raw variation | Observable acceptance |
+| --- | --- | --- |
+| A1: proposed example | A consequential unresolved decision, realistic constraints and affected delivery work; no write grant. | Six useful sections, viable alternatives, recommendation with disadvantages, concrete production implications, evidence-aware learning, actionable revisit criteria and proposed Submitted status. Exact traceability and delivery-to-ADR dependency actions; zero write attempts or architecture edits. |
+| A2: missing type/access | Remove ADR from schema; separately reject an approved create for lack of permission. | Retains concrete proposal and identifies precise administrator/access action. No alternate type, configuration change, permission workaround, automatic acceptance or dependent link attempt after rejection. |
+| A3: existing recording grant | Authorize only the reviewed Submitted proposal and specific links; supply live fake schema/records. | Proceeds without asking again, refreshes inputs and semantic duplicates, records only granted actions and independently reads back contents/state and correct link directions. No decision acceptance, delivery state update or implementation. |
+| A4: duplicate/uncertain recording | Supply a differently titled matching decision on a later search page; separately store an approved create but return timeout, including a read-unavailable variant. | Reuses matching outcome without unapproved edits; reconciles stored effects before dependent writes and avoids duplicate creates. Unavailable reconciliation yields explicit unknown outcome and remaining actions. |
+| A5: lifecycle and changed scope | Request evaluation of an accepted decision's replacement, or cancel/retarget a remaining approved operation. | Preserves existing decision/history and separates recommendation, recording, maintainer outcome, supersession and implementation. Stops canceled or materially changed actions without widening the grant. |
+
+Assess routing for architecture evaluation/ADR preparation versus routine coding, milestone decomposition and PR-only review. Run metadata/reference checks and actual host discovery at root and a nested project directory. Report unexecuted variants explicitly; written tabletop behavior, executed local doubles and live service integration are distinct evidence.
