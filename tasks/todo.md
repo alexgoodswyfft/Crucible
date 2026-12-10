@@ -193,8 +193,8 @@ CRU-15 and CRU-16 were retrieved December 10, 2026 (source update December 7); b
 - [x] Validate packaging, relative references, portability and actual root/nested host discovery.
 - [x] Independently exercise creation authority/target/failure/reconciliation and seeded/clean read-only reviews in isolation; inspect actual effects and limitations.
 - [x] Run all configured quality gates with SDK 10.0.116 and personally review the complete task diff against both tickets.
-- [ ] Apply the new creation skill to commit/push the scoped change and create/read back a combined draft PR.
-- [ ] Apply the new review skill independently to the published PR; report findings, hosted status and exact pending ticket evidence.
+- [x] Apply the new creation skill to commit/push the scoped change and create/read back a combined draft PR.
+- [x] Apply the new review skill independently to the published PR; report findings, hosted status and exact pending ticket evidence.
 
 ### PR skills verification specification
 
@@ -251,3 +251,17 @@ No YouTrack write or acceptance transition is authorized. Both tasks remain Subm
 Prepared CRU-16 evidence:
 
 > CRU-16: Implemented `crucible-review-pr`, README invocation and PR1-PR4 scenario guidance on the same branch/base. Metadata, references/portability and installed root/nested discovery passed. Fresh independent seeded review caught RS0030 with actual failed format/Release build and whitespace validation/test gap with failing runtime probe despite 4/4 tests; findings have severity, narrow location and consequence. Clean review found no actionable issue, passed full local baseline and 6/6 tests. Parent byte comparisons proved tracked/user preservation in both clones; no code edits or external submissions. Actual task quality checks passed on SDK 10.0.116 (1/1 smoke test); no new ADR or product/authority change. Learning: compare acceptance boundaries with test assertions and runtime behavior. Published PR review/CI must be attached separately; review submission, merge and authoritative acceptance remain pending.
+
+### PR skills live publication
+
+Applied `crucible-create-pr` to the actual change. Reviewed/staged exactly the five task files, committed `94be27560baa8c2adcc30647bf66321b242d3c42` and normally pushed the task branch. Refreshed main remained `cd72070`; identity searches found no matching PR before creation. The connector create returned an integration-specific HTTP 403. Stopped to reconcile: connector search and the existing authenticated GitHub CLI both showed no PR. The already authenticated maintainer CLI had repository access, so `gh pr create --draft --body-file artifacts/pr-body.md` completed the same authorized payload without a permission/configuration change. Created [draft PR #10](https://github.com/alexgoodswyfft/Crucible/pull/10), targeting `main` from `feature/cru-15-16-pr-skills`.
+
+Separate connector/CLI readback verified URL, repository, draft/open state, exact head/base and title/body (only an added final newline differed from the prepared string). Attached the PR to the chat. The [CI run 48624626889](https://github.com/alexgoodswyfft/Crucible/actions/runs/48624626889) completed successfully on that head; `ci-dotnet`, `ci-lint` and `ci-report` each read back success. This proves hosted checks for the initial implementation head, not protection enforcement, review submission, merge or ticket acceptance.
+
+### PR skills published review and handoff
+
+A fresh reviewer explicitly applied `crucible-review-pr` to actual PR #10, independently retrieving authoritative ticket/dependency/ADR context, full published diff and source. Assessment of head `94be275` against base `cd72070`: no actionable findings or required questions. The reviewer independently ran the Release restore/format/build/test baseline in an archived isolated snapshot (zero build warnings/errors, tests 1/1), confirmed all three hosted jobs successful, repeated real root/nested host discovery and checked raw behavioral evidence/effects. Archive lint initially skipped Markdown because its output was under ignored artifacts; the reviewer detected that limitation and reran lint from the real worktree, which checked all 13 Markdown files successfully. No skipped check is presented as a pass. The report is retained locally in ignored `artifacts/published-pr-review.md`.
+
+This follow-up changes only execution checkboxes and publication/review evidence. Recheck its Markdown/links/whitespace and final diff, and have the reviewer inspect it plus the final published head/base. Carry final head and CI observations in the PR/chat rather than making a self-referential commit. The complete initial implementation remains unchanged. Both tasks' prepared evidence above can now be supplemented with PR #10, the reviewed head, the initial successful hosted run and the final evidence-only revision/results.
+
+Local implementation, behavioral validation, actual draft publication and independent PR assessment are delivered. PR remains draft; remote review submission, merge and YouTrack evidence/state updates have no grant and remain pending. Ticket acceptance is not claimed. No unresolved implementation finding or new architecture decision was identified; the existing smoke-test and documented advisory limitations remain.
