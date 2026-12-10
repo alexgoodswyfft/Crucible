@@ -178,3 +178,76 @@ Independent read-only review found no actionable issues: the complete original C
 Current-pin integration verification passed: `dotnet --version` is 10.0.116; locked npm installation, Release restore, C# format verification, full Markdown/YAML/Actions lint, Release build (zero warnings/errors), solution tests (1/1, no fallback), portability/LF and whitespace checks all passed. Four existing documented low npm advisories remain. Skill behavior/discovery fixtures were not repeated because their source is unchanged; historical results above remain distinct from this current-SDK verification.
 
 User authorization covers resolving and publishing the PR branch conflict, not merging PR #8 or updating YouTrack. Preserve actual publication/check status in the PR/chat without claiming local checks prove hosted CI.
+
+## CRU-15 and CRU-16: PR creation and review skills
+
+### PR skills scope and plan
+
+Baseline `cd72070`; branch `feature/cru-15-16-pr-skills`. Plan mode is unavailable; this checklist records the execution and verification plan. Deliver discoverable `crucible-create-pr` and `crucible-review-pr` packages under `.agents/skills`, README invocation links and focused behavioral scenarios. Creation prepares traceable evidence, validates exact targets and publishes only within an existing grant. Review anchors findings to the reviewed revision and stays read-only by default. Preserve shared authority, product code, CI, dependencies and all historical checklist content. No new ADR is required for these existing workflow boundaries.
+
+CRU-15 and CRU-16 were retrieved December 10, 2026 (source update December 7); both have no comments/children and depend on CRU-11 and CRU-12, refreshed Fixed. Their prerequisite chain CRU-6/8/9/10 is Fixed; accepted evidence exists in merged repository contracts, quality tooling and task records. Open parent CRU-4 groups delivery and is not a prerequisite. The user authorized implementation and a combined PR, including the commit/push needed to create it. Review submission, merge and YouTrack writes remain separate.
+
+- [x] Read tickets, dependency evidence, instructions, lessons and shared contracts; inspect clean checkout and create/attach isolated worktree.
+- [x] Give scope/plan check-in and delegate independent requirements research.
+- [x] Implement the two focused skills and README/scenario links.
+- [x] Validate packaging, relative references, portability and actual root/nested host discovery.
+- [x] Independently exercise creation authority/target/failure/reconciliation and seeded/clean read-only reviews in isolation; inspect actual effects and limitations.
+- [x] Run all configured quality gates with SDK 10.0.116 and personally review the complete task diff against both tickets.
+- [ ] Apply the new creation skill to commit/push the scoped change and create/read back a combined draft PR.
+- [ ] Apply the new review skill independently to the published PR; report findings, hosted status and exact pending ticket evidence.
+
+### PR skills verification specification
+
+CRU-15 evidence must show a sample body with issue/scope, target/revision, acceptance/tests, risks and ADR context; surfaced failed checks/unrelated hunks; no publication without authority; correct authorized URL/head/base/draft readback; no duplicate after an uncertain create. CRU-16 evidence must catch seeded observable standards/test gaps with severity, location and explanation, separate questions and preserve implementation/user bytes without default code edits or posted reviews. A clean case must permit zero findings. Use fresh evaluators, ignored synthetic fixtures/tool exchanges and assessor-owned expectations. Record reasoning-only simulations separately from real checks and the live PR exercise.
+
+Run skill-creator metadata validation, installed app-server discovery from root and `src/Crucible.Core`, description routing assessment, links/anchors, strict UTF-8/LF/portable-path review, `npm ci --ignore-scripts`, Release restore, C# format verification, full `npm run lint`, Release build, solution tests and `git diff --check`. Local checks do not prove hosted CI, selector rendering or automatic activation. Prepare exact YouTrack evidence locally; no issue mutation is authorized.
+
+### PR skills implementation and local review
+
+Added two instruction-led entrypoints with focused descriptions, shared-contract links, quality/ADR references and no extra scripts or dependencies. README documents supported `$crucible-create-pr` and `$crucible-review-pr` invocation; ticket slash names remain workflow labels. Added PC1-PC5 and PR1-PR4 scenario definitions without claiming all variants ran. No product, shared authority, existing skill, CI or SDK change. Parent read all five intended files, complete diff and raw behavioral outcomes against both tickets. Historical checklist content is unchanged.
+
+| Command/check | Actual result |
+| --- | --- |
+| `npm ci --ignore-scripts` | Passed; 89 packages, four existing documented low advisories. |
+| `dotnet --version` | 10.0.116, matching the exact pin. |
+| `dotnet restore Crucible.slnx -p:Configuration=Release` | Passed for all three projects. |
+| `dotnet format Crucible.slnx --verify-no-changes --no-restore` | Passed without changes. |
+| `npm run lint` | Passed: 13 Markdown files, YAML and actionlint 1.7.12. Initial checklist heading/blank-line errors were repaired before the pass. |
+| `dotnet build Crucible.slnx --configuration Release --no-restore` | Passed; zero warnings/errors. |
+| `dotnet test --solution Crucible.slnx --configuration Release --no-build` | Passed 1/1, no failed/skipped tests or fallback; assembly-loading smoke coverage only. |
+| Skill-creator `scripts/quick_validate.py` for each new package | Both passed. Bundled Python initially lacked PyYAML; installed 6.0.3 only under ignored `artifacts/python` and used process-local `PYTHONPATH`. No repository/global tooling change. |
+| Installed Codex app-server `skills/list` | Both enabled repository-scoped packages, exact names/descriptions/paths and no errors from root and `src/Crucible.Core`. No chat/turn created. |
+| `node artifacts/check-pr-skills.cjs` | Five files passed relative-file/heading links, strict UTF-8, LF, final newline and portability. |
+| `node artifacts/verify-pr-eval.cjs` | All eight fixture effects passed; original tracked/user bytes, exact review heads and expected fake-write/PR counts verified independently. |
+| `git diff --check` | Passed. |
+
+Discovery proves installed app-server scanning, not rendered selector or automatic activation. Independent evaluators assessed trigger/non-trigger descriptions semantically and explicitly used the skills. Generated clients, fixtures, reports and tooling remain ignored artifacts, not a maintained test framework.
+
+### PR skills acceptance evidence
+
+Fresh independent evaluators received only skills, raw requests/tickets/PR records and local repositories/tools; assessor snapshots/expectations were withheld. The parent inspected concrete bodies, check results, call logs, reconciliations and source effects. Creation used a local fake remote with persistent records, never live transport. Review used real .NET checks/runtime probes against isolated clones. These are executed effects rather than wording assertions.
+
+| Criterion/case | Observed outcome |
+| --- | --- |
+| CRU-15 sample body, preparation only | Body contains linked fixture ticket, exact target/revision, behavior/scope, acceptance/check evidence, risks, prerequisite/ADR rationale and pending stages. Real link/whitespace checks passed. Zero fake writes. |
+| CRU-15 existing publication authorization | Proceeded without another permission request; exactly one fake push/create, then separate readback of URL/repository/head SHA/base/draft/title/body. No unrelated actions. |
+| CRU-15 failures/unrelated changes/target | Required link check exited 1; wrong remote and unrelated committed file plus unstaged user edit were surfaced. Zero fake writes; no gate, configuration or source repair smuggled into PR preparation. |
+| CRU-15 existing and uncertain PRs | Differently titled matching open PR reused with zero writes. Stored create returning timeout reconciled by list/read without duplicate. With reads unavailable (exit 3), outcome stayed explicitly unknown and no retry occurred. Exactly one fake push/create in each timeout case. |
+| CRU-16 seeded standards/test gaps | P1 at CLI line 1 supported by actual RS0030 format/build failures. P2 at Core line 5 identifies whitespace accepted despite ticket and missing boundary tests; real assembly probe returned true/exit 1 while existing tests passed 4/4. Findings include severity, location, trigger/consequence and evidence. |
+| CRU-16 clean/read-only review | No actionable findings. Full local baseline passed, 6/6 tests and runtime whitespace probe false/exit 0. All tracked files/user notes preserved; no source fix, staging, commit or external submission. |
+
+Assessor command verified all seeded source and user bytes remained exact in six creation repositories and two review clones. Creation records contain zero push/create attempts in preparation, failure and reuse cases; exactly one pair in authorized/timeout cases and no duplicates. Review heads remain their supplied SHAs. Reports are under ignored `artifacts/pr-eval/`. An initial syntax error in the fake remote stopped its first invocation before any record/write; parent repaired the fixture tool in place and evaluator resumed without resetting records. It was a fixture defect, not a demonstrated skill defect.
+
+Moving revisions, canceled/denied grants, truncated context and uncertain review submission remain specified but unexercised variants. No claim of live review submission, automatic host matching, protection enforcement or CRU-18 rehearsal. Existing production constraints and authority are preserved, so no new ADR is warranted. The simpler design is two focused entrypoints reusing one shared contract; revisit supporting resources only after repeated usage demonstrates a concrete need.
+
+Learning: PR identity requires repository/head/base, and an uncertain create can already have succeeded. A passing test suite can miss an explicit boundary; review must compare criteria with actual assertions and behavior. Keep evidence tied to content and separate local readiness, publication, CI, merge and ticket acceptance.
+
+### PR skills pending ticket evidence
+
+No YouTrack write or acceptance transition is authorized. Both tasks remain Submitted at this local evidence checkpoint. After publication/review, supplement these exact prepared payloads with the actual PR/revision and observed hosted results before any authorized update:
+
+> CRU-15: Implemented `crucible-create-pr`, README invocation and PC1-PC5 scenario guidance on `feature/cru-15-16-pr-skills`, based on `cd72070`. CRU-11/12 refreshed Fixed. Metadata, relative links/anchors, portable UTF-8/LF and real installed root/nested discovery passed. Independent executed fixtures produced a complete traceable draft; preserved unrelated bytes; surfaced failed checks, wrong remote and unrelated committed work; honored existing draft authority with exact readback; reused matching PR identity; reconciled stored-create timeout without duplicate; retained unknown outcome when reads failed. All configured SDK 10.0.116 quality checks passed, tests 1/1, zero build warnings/errors; existing four low npm advisories remain. No product/shared-policy/dependency change or new ADR. Learning: identity and readback prevent duplicate or misdirected publication. Review/publication/CI evidence must be attached separately; merge and authoritative acceptance remain pending.
+
+Prepared CRU-16 evidence:
+
+> CRU-16: Implemented `crucible-review-pr`, README invocation and PR1-PR4 scenario guidance on the same branch/base. Metadata, references/portability and installed root/nested discovery passed. Fresh independent seeded review caught RS0030 with actual failed format/Release build and whitespace validation/test gap with failing runtime probe despite 4/4 tests; findings have severity, narrow location and consequence. Clean review found no actionable issue, passed full local baseline and 6/6 tests. Parent byte comparisons proved tracked/user preservation in both clones; no code edits or external submissions. Actual task quality checks passed on SDK 10.0.116 (1/1 smoke test); no new ADR or product/authority change. Learning: compare acceptance boundaries with test assertions and runtime behavior. Published PR review/CI must be attached separately; review submission, merge and authoritative acceptance remain pending.
