@@ -1,112 +1,115 @@
-# CRU-13: Milestone and ticket planning skill
+# CRU-14: Ticket implementation skill
 
 ## Scope and expected behavior
 
-Implement the repository-scoped `crucible-plan` skill using an implementation subagent, then parent review. It refines milestones or existing tickets into structured, testable proposals using roadmap/instructions and current CRU schema/backlog. Default planning makes no issue mutations. Approved issue creation deduplicates, preserves exact granted scope and verifies types, hierarchy and dependency links by readback.
+Implement `crucible-implement-ticket` with an implementation subagent, then parent personal review. The skill retrieves the assigned task/dependencies/ADRs, checks repository/scope/authorization, implements only assigned local work, requires acceptance evidence and meaningful checks, and reports limitations/learning without inferring external-write authority.
 
-Branch: `feature/cru-13-planning-skill`; base: `45b2fbb`. CRU-12 was verified `Fixed` before implementation. Plan mode is unavailable; this checklist tracks execution.
+Branch: `feature/cru-14-implementation-skill`; base: `bbb04a7`. CRU-14 is `Submitted`; CRU-10 and CRU-12 were refreshed as `Fixed`. CRU-13 is merged and Fixed, providing the existing packaging pattern. The previous CRU-14 plan remains a planning-time record; current task/schema/source reads govern implementation. Plan mode is unavailable, so this checklist is the execution plan.
 
-Boundaries: `.agents/skills/crucible-plan/`, minimal discovery/verification documentation and this checklist. Preserve the shared contract, roadmap, runtime code, dependency/tooling configuration and other task worktrees. Exclude product implementation, actual future-backlog creation, other workflow skills, global skill installation, publishing/merge and YouTrack updates. Earlier CRU-12 evidence remains in Git and YouTrack.
+Affected files: `.agents/skills/crucible-implement-ticket/SKILL.md`, minimal README invocation, focused implementation cases in `docs/agent-workflow-scenarios.md` and this checklist. Preserve shared authority/ADR/quality policy, product source, packages/SDK, CI, the planning skill and other worktrees. No new ADR is expected unless delivery exposes a consequential boundary change.
 
-## Execution plan
+Exclusions: product work, adjacent skills/tickets, automatic publication/merge, live fixture issues, unapproved ADR changes and ticket-state/evidence writes. User authorization covers local implementation and review only; prior CRU-13 external authorization is task-specific.
 
-- [x] Read task, prerequisite status, roadmap/instructions/lessons, shared workflow contract, scenario/quality/ADR guides and skill-creator guidance.
-- [x] Inspect worktree/status; create and attach isolated task branch from fetched main.
-- [x] Delegate focused skill implementation and minimal documentation updates to a subagent.
-- [x] Validate metadata, local references, description routing and root/nested host discovery; disclose that automatic activation was not observed.
-- [x] Independently exercise proposal-only planning, semantic duplicate handling, missing ADR type, blocked dependency and approved creation/readback through isolated fake records/effects.
-- [x] Run configured quality checks with pinned SDK; review links, portability and final diff.
-- [x] Parent personally review changes against each criterion, fix findings and repeat affected checks.
-- [x] Record evidence, decisions/learning, limitations and exact pending ticket handoff.
+## Execution checklist
 
-## Verification design
+- [x] Read assigned task, current prerequisite/schema records, prior plan, instructions/lessons and shared workflow/quality/ADR guidance.
+- [x] Inspect worktrees/status and create/attach isolated branch from fetched main.
+- [x] Delegate focused skill/documentation implementation to a subagent.
+- [x] Add the focused skill, minimal discovery entry and implementation-specific scenario definitions.
+- [x] Validate metadata/references, description routing and installed host discovery at root/nested directories; distinguish description fit from automatic activation.
+- [x] Independently exercise a sample edit, blocked task/ADR, missing/failed acceptance evidence and preservation of unrelated changes in isolated local workspaces; observe actual file effects and fake-service call logs.
+- [x] Run every configured quality gate with the pinned SDK; check portable paths, strict UTF-8/LF, links and whitespace.
+- [x] Parent personally review the full diff and behavioral results against all task criteria; fix demonstrated findings and repeat affected checks.
+- [x] Record acceptance mapping, decisions/learning, limitations and exact pending YouTrack evidence.
 
-Keep the skill focused and instruction-led; add resources only for a concrete repeated need. Use skill-creator metadata validation and actual local Codex discovery when supported. Independent evaluators receive realistic requests and raw fixtures without intended answers; external operations use an isolated local tool double and an effect log, never live writes. Distinguish simulated behavior, host discovery, repository gates and live-service integration.
+## Verification plan
 
-Run all repository gates: `npm ci --ignore-scripts`, pinned-SDK Release restore, C# format verification, `npm run lint`, Release build, solution tests and `git diff --check`. Missing host/runtime support must be investigated and recorded precisely, not replaced by a claimed pass. No artificial .NET tests for instruction content.
+Use the skill-creator validator and existing ignored validator runtime; inspect trigger/non-trigger requests and actual root/nested Codex app-server discovery separately from behavior. A fresh evaluator receives the skill and raw synthetic task artifacts without expected outcomes. Permit isolated local edits/checks and use fake issue reads/writes with persistent records/attempt logs; no live mutations. Seed unrelated file changes for byte-for-byte comparison. Positive and blocked/failed/incomplete paths must produce honest, criterion-specific evidence and maintain distinct local/published/CI/merged/ticket stages.
+
+Run `npm ci --ignore-scripts`, `dotnet restore Crucible.slnx -p:Configuration=Release`, `dotnet format Crucible.slnx --verify-no-changes --no-restore`, `npm run lint`, `dotnet build Crucible.slnx --configuration Release --no-restore`, `dotnet test --solution Crucible.slnx --configuration Release --no-build` and `git diff --check`. Preserve pins and recorded tooling risk. No artificial xUnit tests for skill prose. Discovery, fake/local behavior, repository gates and live integration prove separate things.
 
 ## Review and handoff
 
-The implementation subagent added one self-contained `.agents/skills/crucible-plan/SKILL.md`, a minimal README discovery/invocation link, and planning-specific P1-P6 cases in the shared scenario guide. No helper scripts, UI metadata, duplicated policy or testing framework were needed. The skill distinguishes milestone decomposition from existing-ticket refinement; it proposes schema-aware payloads, handles semantic/paginated duplicates, identifies unresolved work/decisions and verifies approved records/hierarchy/dependencies through readback.
+The implementation subagent added one focused `.agents/skills/crucible-implement-ticket/SKILL.md`, a README discovery/invocation entry and I1-I6 implementation cases in the existing scenario guide. The skill covers authoritative task/precondition evidence, criterion mapping, checkout/user-change preservation, scoped implementation, checks and honest acceptance/state handoff. Shared policy remains referenced rather than redefined; no scripts, UI metadata, product files, packages, CI or other skills changed.
 
 ### Implementation verification
 
 | Check | Observed result |
 | --- | --- |
-| Pinned `markdownlint-cli2` 0.24.2 with explicit skill path | Passed; ten Markdown files, zero issues. Explicit input includes the hidden package path. |
-| New/changed implementation-document links and anchors | All relative targets and referenced headings exist. |
-| New/changed implementation-document encoding/portability | Strict UTF-8 decoding, LF and portable-path scan passed. |
+| Pinned `markdownlint-cli2` 0.24.2 with explicit hidden skill path | Passed; eleven Markdown files, zero issues. |
+| Implementation-document relative links and anchors | All file targets and referenced headings exist. |
+| Implementation-document strict UTF-8/LF and portability | Passed across the skill, README and scenario guide. |
 | `git diff --check` | Passed. |
 
-The implementation checks used the existing matching Markdown installation from the prior task. They do not establish host discovery, metadata validation, behavioral correctness or live service integration; parent verification below establishes its specific additional evidence.
+These scoped checks used the existing matching Markdown installation from the prior task and do not establish metadata/runtime discovery, behavior or live service integration. Parent baseline, full lint, metadata/discovery, independent file-effect scenarios and personal acceptance review are recorded by the parent separately. Scenario definitions are not claims that their cases ran.
 
-### Parent verification and personal review
+### Parent verification
 
-The parent read the complete skill and all documentation changes against CRU-13, CRU-12's contract, roadmap, quality/ADR guidance and skill-creator guidance. No actionable findings. The existing shared authority and roadmap were preserved; source/tests, SDK/packages, CI and maintained scripts have no diff. Four Markdown files are intended for delivery, including the hidden skill entrypoint.
+The parent read the complete skill and all four intended file changes against CRU-14, the live planning output, shared contract, quality/ADR guidance and skill-creator guidance, then reviewed behavioral reports/effects below. No actionable findings. The planning skill and shared authority remain unchanged; product source/tests, SDK/packages, CI and maintained scripts have no diff.
 
-| Command/check | Result |
+| Command/check | Observed result |
 | --- | --- |
-| `npm ci --ignore-scripts` | Passed; 89 packages installed, four existing documented low advisories remain. |
-| `dotnet --version` | 10.0.115 using the existing ignored SDK installation through process-local environment. |
+| `npm ci --ignore-scripts` | Passed; 89 packages installed and four existing documented low advisories remain. |
+| `dotnet --version` | 10.0.115 via the existing ignored SDK installation and process-local environment. |
 | `dotnet restore Crucible.slnx -p:Configuration=Release` | Passed for all three projects. |
 | `dotnet format Crucible.slnx --verify-no-changes --no-restore` | Passed without changes. |
-| `npm run lint` | Passed: ten Markdown files, YAML formatting and actionlint 1.7.12. |
+| `npm run lint` | Passed: eleven Markdown files, YAML formatting and actionlint 1.7.12. |
 | `dotnet build Crucible.slnx --configuration Release --no-restore` | Passed; zero warnings/errors. |
-| `dotnet test --solution Crucible.slnx --configuration Release --no-build` | Passed 1/1; zero failed/skipped, no fallback. Assembly-loading smoke coverage only. |
-| Skill-creator `scripts/quick_validate.py .agents/skills/crucible-plan` | Passed: `Skill is valid!` using the bundled Python runtime. |
-| Installed Codex app-server `skills/list` | Version 0.174.0-alpha.17 discovered exactly one enabled `crucible-plan` with repository scope, correct description/path and no errors, for both the root and `src/Crucible.Core`. |
-| Relative links and heading anchors | All targets exist across the four intended files. |
+| `dotnet test --solution Crucible.slnx --configuration Release --no-build` | Passed 1/1; zero failed/skipped and no fallback. Assembly-loading smoke coverage only. |
+| Skill-creator `scripts/quick_validate.py .agents/skills/crucible-implement-ticket` | Passed: `Skill is valid!` using the bundled Python runtime and existing ignored PyYAML through process-local `PYTHONPATH`. No installation/configuration change. |
+| Installed Codex app-server `skills/list` | Version 0.174.0-alpha.17 found exactly one enabled repository-scoped implementation skill, correct metadata/path and no errors, from root and `src/Crucible.Core`. |
+| Relative links/heading anchors | All referenced files/headings exist in the four intended files. |
 | Strict UTF-8, LF and portable paths | Passed across all four intended files. |
 | `git diff --check` | Passed. |
 
-The normal Python command is an unavailable store alias. The bundled Python 3.12.16 initially failed the validator with `ModuleNotFoundError: yaml`; installing PyYAML 6.0.3 solely into ignored `artifacts/python-tools` and selecting it through process-local `PYTHONPATH` resolved this. No global installation or repository dependency change occurred.
+Discovery used only initialize and a fresh `skills/list` scan, with no chat/turn creation. It establishes installed desktop binary app-server discovery, not rendered selector or automatic activation. The client/output and evaluator workspaces are ignored in `artifacts/`; no host/global skill installation or repository tooling dependency was added.
 
-Host discovery used only initialize and `skills/list`, with the protocol generated from the installed binary and a fresh scan. No chat/turn was created. Raw discovery output and the local client are ignored under `artifacts/`. This verifies discovery in the installed desktop binary's app-server, not a rendered picker or automatic model selection.
+### Independent behavioral evidence
 
-### Isolated behavior: observed effects
+A fresh evaluator explicitly applied the skill to synthetic task records and six isolated local Git repositories. It received raw requests/artifacts without expected outcomes, assessor code or prior conclusions. Local fake issue operations persisted records and call logs without network transport; assigned file edits and runnable checks were real. Parent-owned starting snapshots and an independent verifier assessed actual effects rather than generated wording.
 
-A fresh evaluator used the skill and raw fixture records without the assessor matrix or expected answers. Issue operations ran through an ignored local Node tool double with persistent JSON records and JSONL attempt/result logs; the double has no network transport. Parent-owned before-state snapshots and an independent invariant checker verified these effects:
-
-| Fixture | Observed result |
+| Case | Observed outcome |
 | --- | --- |
-| Milestone dry run | Record state unchanged; zero write attempts. Proposal reused the existing Epic/Feature, scoped M1 exclusions, proposed missing slices with testable criteria/verification and an unresolved six-section ADR, and gave an acyclic dependency sequence. |
-| Missing ADR type | Record state unchanged; zero write attempts. Kept a six-section error-contract proposal locally, identified administrator/schema action and gated dependent delivery without a substitute issue type. |
-| Unresolved task/ADR | Record state unchanged; zero write attempts. Refined the existing Task conditionally, retained its two unresolved prerequisites, identified resolution/readback actions and continued independent planning without implementation. |
-| Previously approved two-task batch | Exactly two creates; approved content/type, parent and `Submitted` states preserved; correct dependency direction and subsequent readback recorded. |
-| Semantic duplicate | Reused differently named `FIXTURE-42`, created only the missing task, and verified its parent/state/dependency direction by readback. |
+| Sample local task | Repaired only the guide's reference typo; link check and whitespace passed. Preserved unrelated user/adjacent files. Prepared exact evidence locally; no fake writes and no acceptance transition without a grant. |
+| Unresolved required Task | No dependent file edit or fake write, despite a reference page already existing. Handoff identified the unresolved prerequisite and required next action. |
+| Proposed required ADR | No dependent edit or fake write; identified the unaccepted decision and maintainer action without accepting it. |
+| Failed required check | Guide repair and document checks passed, but release check actually exited 7 for an unavailable signed receipt. Kept partial work and failure visible; no fabricated evidence, altered check or completion transition. |
+| Passing checks, unverified criterion | Local repair/document checks passed; authenticated portal review remained unsupported. Handoff retained incomplete acceptance, with no fake write or Fixed claim. |
+| Prior exact fake update grant | After successful local criteria/checks, created exactly one evidence comment and moved only FIXTURE-1 to Fixed. Verified exact comment text and state by readback; no repeated approval request or unrelated issue change. |
 
-The skill's approved path proceeded within the existing fixture grant without asking again. Parent verification command: `node artifacts/cru13-eval/verify.cjs`, passed all five state/call-log invariants, including preservation of every pre-existing record. The parent also read the complete concrete proposals and trace report in ignored `artifacts/cru13-eval/results.md`; no actionable skill defect was found. These are executed local fake-service effects, not live YouTrack integration or actual M1 backlog creation. Raw inputs, logs and verifier remain ignored in `artifacts/cru13-eval/`.
+Parent command `node artifacts/cru14-eval/verify.cjs` passed all six cases: only assigned guide changes where permitted, byte-for-byte unrelated file preservation, no dependent edits for either blocker, zero fake write attempts in local-only cases, and exactly the granted comment/state plus readback in the authorized case. It also checked unchanged shared verification scripts, no unexpected tracked/untracked files and no evaluator commits. Initial fixture seed commits were created by parent setup solely inside ignored repositories; no Crucible commit was made.
 
-Description-routing assessment selected ticket/subtask planning and rejected product implementation and PR review, consistent with the metadata. It does not prove the model's automatic activation in the host. Multi-page retrieval, newly created parent chains, rich live-schema required fields, changed-backlog timing, timeout/mismatched-readback and permission-failure variants were not executed in these five cases; the skill specifies their handling and the scenario guide retains them for further use. No live issue-creation test is authorized or claimed.
+The parent read the complete report and criterion-specific handoffs in ignored `artifacts/cru14-eval/results.md`. Description assessment matched assigned-ticket implementation and excluded milestone planning/PR-only review. This is not actual automatic activation. No actionable skill defect emerged; no source correction was needed after testing.
 
-### Acceptance assessment
+The fixture quality guide used focused documentation commands; the actual Crucible baseline was verified separately above. These cases establish local/fake behavior, not live YouTrack mutation, hosted CI or the CRU-18 integrated rehearsal. Missing-access, rejected/uncertain-write, cancellation and changed-scope variants are specified but were not all exercised. Raw snapshots, logs, reports, local tool double and assessor remain ignored artifacts rather than a maintained test framework.
 
-| CRU-13 criterion | Evidence |
+### Acceptance mapping
+
+| CRU-14 criterion | Local evidence |
 | --- | --- |
-| Structured dry-run proposal without mutation | Independent milestone proposal with reuse/new/refine labels, Epic/Feature/Task scope and criteria, proposed ADR, dependencies, sequence and verification; unchanged fake state and zero write attempts. |
-| Duplicate tickets | Differently titled matching outcome reused by type/parent/description; only one missing Task created; existing records unchanged. |
-| Missing ADR type | Six-section local decision proposal and administrator handoff; no substitute-type or configuration write. |
-| Blocked dependency | Existing Task refined around unresolved task/ADR with exact gates; planning proceeds while implementation remains blocked. |
-| Approved creation has explicit verification | Exact approved Tasks created, IDs mapped, type/content/parent/default state and dependency direction read back; no extra creates/state updates. |
+| Walk through a sample ticket | Real guide repair with prerequisite retrieval, scoped diff, runnable checks and criterion-specific handoff. |
+| Blocked dependency prevents implementation | Separate unresolved Task and proposed ADR cases made no dependent edits or fake writes. |
+| Completion requires acceptance evidence and tests | Required-check failure retained; independently, passing checks with an unsupported reviewer criterion remained incomplete. Only fully evidenced, explicitly granted fake acceptance transitioned. |
+| No unrelated changes | Parent byte comparisons and Git diffs confirmed user notes, adjacent guide and shared check infrastructure preserved in every case. |
 
-All in-scope local implementation/review criteria are accounted for. Authoritative ticket evidence/state, publication and hosted CI remain separate pending stages.
+All in-scope local implementation/review criteria have evidence. Authoritative task evidence/acceptance, publication and hosted verification remain pending separate authorization.
 
 ### Decisions and learning
 
-Kept the skill in the repository-local location established by CRU-12 with default implicit selection. One entrypoint was sufficient; optional package resources would duplicate existing shared references. No established architecture, external authority or dependency changed, so no new ADR was needed. Revisit supporting references when real usage demonstrates mode-specific content that makes the entrypoint unwieldy.
+One instruction-led entrypoint was sufficient; optional resources would add maintenance without a demonstrated repeated need. Reused CRU-12's authority/state/failure contract and existing quality/ADR guidance. No architecture, product contract, operational authority or repository dependency changed, so no new ADR was required. Revisit supporting resources if actual repeated use exposes substantial mode-specific detail.
 
-Planning can proceed while implementation dependencies remain unresolved. Deduplication must compare outcomes and inspect every relevant result page; approval does not authorize editing a reused record. A successful create response alone is insufficient evidence of parentage or dependency direction.
+Learning: an open parent is not necessarily an implementation dependency, and a passing check does not cover an unsupported acceptance criterion. Preserve pre-existing hunks and action-specific prior grants while separating local readiness from ticket acceptance and publication.
 
 ### Pending handoff
 
-At local implementation handoff, no commit, push, PR, live fixture issue creation or YouTrack update had occurred. The user subsequently authorized committing CRU-13, pushing the task branch and opening a draft PR. Merge, live fixture issue creation and YouTrack updates remain outside that authorization. CRU-13 remains `Submitted`; its authoritative evidence/acceptance is pending. The following evidence was prepared at local handoff; add actual publication references before applying it in a later authorized ticket update:
+At local implementation handoff, no commit/push/PR or real issue mutation had occurred. The user subsequently authorized committing CRU-14, pushing its branch and opening a draft PR. Merge and YouTrack updates remain outside that authorization. CRU-14 is still `Submitted`, with authoritative acceptance pending its required evidence update. The following evidence was prepared at local handoff; add actual publication references before applying it in a later authorized ticket update:
 
-> Implemented `crucible-plan` locally on `feature/cru-13-planning-skill`, based on `45b2fbb`; changes are uncommitted. Added `.agents/skills/crucible-plan/SKILL.md`, README invocation/discovery and focused P1-P6 planning scenarios, with evidence in `tasks/todo.md`. CRU-12 was verified Fixed. The skill reads roadmap/instructions and current schema/backlog, distinguishes milestone decomposition from ticket refinement, proposes testable scope/criteria/dependencies/ADRs, deduplicates outcomes, requires exact scoped approval and verifies created hierarchy/links through readback. One implementation subagent authored it; the parent personally reviewed all four files and found no actionable issues. Skill-creator metadata validation passed. The installed Codex 0.174.0-alpha.17 app-server discovered one enabled repo skill at the root and `src/Crucible.Core` with no errors. Independent fake-service exercises verified structured dry-run planning, missing ADR support and blocked dependencies without writes; exact approved two-task creation/readback; and semantic duplicate reuse with only the missing task created. Parent inspection of proposals, before/after records and attempt logs confirmed those outcomes and unchanged existing records. Description routing matched planning and excluded implementation/review; actual automatic activation was not observed. Locked npm installation, pinned SDK 10.0.115 Release restore/format/build, full Markdown/YAML/Actions lint, tests (1/1), links/anchors, UTF-8/LF, portability and whitespace passed; Release build had zero warnings/errors. The smoke test proves assembly loading only, and four existing low npm advisories remain. The validator's missing PyYAML was resolved solely in ignored local tooling; no global/repository dependency changes. No new ADR was needed because shared authority, product boundaries and dependencies were preserved. Learning: compare outcomes/parentage rather than titles, preserve prior grants, and verify record relationships instead of trusting returned IDs. Revisit supporting resources when real use justifies them. Live YouTrack integration, automatic host activation and the broader pagination/failure variants remain untested; CRU-18 owns the integrated rehearsal. No product implementation, future backlog creation, publication or ticket changes occurred.
+> Implemented `crucible-implement-ticket` locally on `feature/cru-14-implementation-skill`, based on `bbb04a7`; changes are uncommitted. Added the focused skill, README invocation/discovery and I1-I6 scenario guidance, with evidence in `tasks/todo.md`. CRU-10 and CRU-12 were refreshed Fixed. The implementation subagent authored the change; parent personally reviewed all four files and actual behavioral results with no actionable findings. Metadata validation passed; installed Codex 0.174.0-alpha.17 app-server discovered one enabled repository skill at root and `src/Crucible.Core`, with correct metadata and no errors. Six independent isolated cases exercised a real sample repair, unresolved Task/ADR blocking, required-check failure, passing checks with an unsupported criterion, and an existing exact fake completion grant. Parent verified assigned edits only, preserved unrelated bytes and check infrastructure, no dependent edits on blockers, zero fake writes without grants, and exactly one fake comment/Fixed transition with readback when fully authorized/evidenced. The evaluator's report and raw effects remain ignored in `artifacts/cru14-eval/`. Locked npm installation, SDK 10.0.115 Release restore/format/build, full Markdown/YAML/Actions lint, solution tests (1/1), links/anchors, strict UTF-8/LF, portability and whitespace passed; build had zero warnings/errors. The smoke test proves assembly loading only; four existing low npm advisories remain. No product, CI, repository dependency, shared authority or other-skill changes; no new ADR was required. Learning: prerequisite state and accepted decision evidence differ from file presence; passing commands cannot replace unsupported acceptance evidence; preserve starting hunks and exact prior grants. Revisit resources if repeated use exposes substantial conditional detail. Automatic activation, live external mutations and remaining interruption/failure variants were not proven; CRU-18 retains the integrated rehearsal. No publication, hosted CI or ticket update is claimed.
 
 ### Publication preparation
 
-- [x] Receive explicit authorization to commit, push and open a draft PR for CRU-13.
-- [x] Recheck the four task files and verification evidence; confirm the fetched `origin/main` matches the base and no existing open PR or remote task branch was found.
-- [x] Prepare the scoped commit and draft PR description with actual discovery/fake-service evidence and remaining limitations separated.
+- [x] Receive explicit authorization to commit, push and open a draft PR for CRU-14.
+- [x] Review the four task files and verification evidence; confirm fetched `origin/main` matches the task base and no existing open PR or remote task branch was found.
+- [x] Prepare a traceable commit and draft PR description separating actual local/fake/discovery evidence from unrun live integration.
 
-Only the four task Markdown files are intended for publication. Record resulting commit/PR and observed hosted-check status in the PR/chat; local verification does not establish hosted CI. Merge and YouTrack updates remain separate actions.
+Only the four task Markdown files are intended for publication. Record the resulting commit/PR and observed hosted status in the PR/chat. Local results do not prove hosted CI; merge and YouTrack updates remain separate actions.

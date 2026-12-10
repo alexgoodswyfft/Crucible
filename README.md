@@ -9,6 +9,7 @@ The current repository contains the .NET solution, a placeholder CLI and a test 
 - [Engineering instructions](AGENTS.md) define project boundaries, coding standards and the delivery workflow.
 - [Agent workflow contract](docs/agent-workflows.md) defines discovery, authority, evidence and handoff for the planned reusable workflows.
 - [Planning skill](.agents/skills/crucible-plan/SKILL.md) refines milestones and CRU tickets; invoke `$crucible-plan` or select it in a supported skill selector. Planning alone does not authorize backlog writes.
+- [Ticket implementation skill](.agents/skills/crucible-implement-ticket/SKILL.md) delivers assigned CRU work with scoped checks and evidence; invoke `$crucible-implement-ticket` or select it in a supported skill selector.
 - [Roadmap milestones](ROADMAP.md#milestones) define the capabilities and exit gates from engineering bootstrap through the local MVP and beyond.
 - [M0 engineering bootstrap](ROADMAP.md#m0-bootstrap-scope) defines the foundation for delivery.
 
