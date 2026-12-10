@@ -1,98 +1,112 @@
-# CRU-12: Agent workflow and permissions contract
+# CRU-13: Milestone and ticket planning skill
 
 ## Scope and expected behavior
 
-Implement the shared contract planned under CRU-4, using one implementation subagent followed by parent review. Contributors should find workflow discovery/location, inputs/outputs, authority, ticket states, evidence, approval boundaries, blocked/failure handling and behavioral verification in one coherent contract.
+Implement the repository-scoped `crucible-plan` skill using an implementation subagent, then parent review. It refines milestones or existing tickets into structured, testable proposals using roadmap/instructions and current CRU schema/backlog. Default planning makes no issue mutations. Approved issue creation deduplicates, preserves exact granted scope and verifies types, hierarchy and dependency links by readback.
 
-Branch: `feature/cru-12-workflow-contract`; baseline: `e09624f`. CRU-12 is `Submitted`; CRU-8 and CRU-9 were verified `Fixed` before implementation. The CRU-4 plan remains in its separate worktree. Plan mode is unavailable; this document tracks execution.
+Branch: `feature/cru-13-planning-skill`; base: `45b2fbb`. CRU-12 was verified `Fixed` before implementation. Plan mode is unavailable; this checklist tracks execution.
 
-Affected files: `docs/agent-workflows.md`, `docs/agent-workflow-scenarios.md`, minimal links in README and root AGENTS, and this checklist. Exclude reusable skill implementation, product/runtime changes, tool/package changes, global installation and external writes. Follow existing quality/ADR rules instead of duplicating them. No new operational authority is granted.
+Boundaries: `.agents/skills/crucible-plan/`, minimal discovery/verification documentation and this checklist. Preserve the shared contract, roadmap, runtime code, dependency/tooling configuration and other task worktrees. Exclude product implementation, actual future-backlog creation, other workflow skills, global skill installation, publishing/merge and YouTrack updates. Earlier CRU-12 evidence remains in Git and YouTrack.
 
-## Execution checklist
+## Execution plan
 
-- [x] Read repository guidance/lessons, assigned task, dependencies and current CRU schema; inspect worktrees/status.
-- [x] Create and attach isolated CRU-12 worktree; preserve existing CRU-4 planning work.
-- [x] Delegate the scoped documentation implementation to one subagent.
-- [x] Implement contract and reusable isolated scenario guidance with minimal discovery links.
-- [x] Exercise the contract through a read-only independent tabletop evaluation; record proposed actions/simulated exchanges and reasoning-only limitations.
-- [x] Run all configured quality commands with the pinned SDK and inspect links, portability and whitespace.
-- [x] Parent review the actual diff against every ticket criterion; fix findings and reverify affected checks.
-- [x] Record local acceptance evidence, decisions, learning, risks and exact pending external handoff.
+- [x] Read task, prerequisite status, roadmap/instructions/lessons, shared workflow contract, scenario/quality/ADR guides and skill-creator guidance.
+- [x] Inspect worktree/status; create and attach isolated task branch from fetched main.
+- [x] Delegate focused skill implementation and minimal documentation updates to a subagent.
+- [x] Validate metadata, local references, description routing and root/nested host discovery; disclose that automatic activation was not observed.
+- [x] Independently exercise proposal-only planning, semantic duplicate handling, missing ADR type, blocked dependency and approved creation/readback through isolated fake records/effects.
+- [x] Run configured quality checks with pinned SDK; review links, portability and final diff.
+- [x] Parent personally review changes against each criterion, fix findings and repeat affected checks.
+- [x] Record evidence, decisions/learning, limitations and exact pending ticket handoff.
 
-## Verification plan
+## Verification design
 
-Run `npm ci --ignore-scripts`, `dotnet restore Crucible.slnx -p:Configuration=Release`, `dotnet format Crucible.slnx --verify-no-changes --no-restore`, `npm run lint`, `dotnet build Crucible.slnx --configuration Release --no-restore`, `dotnet test --solution Crucible.slnx --configuration Release --no-build` and `git diff --check`. Use the existing ignored pinned-SDK installation through process-local environment; do not change `global.json`. Review all changed/new Markdown links, policy consistency and portable paths. No artificial xUnit tests for documentation.
+Keep the skill focused and instruction-led; add resources only for a concrete repeated need. Use skill-creator metadata validation and actual local Codex discovery when supported. Independent evaluators receive realistic requests and raw fixtures without intended answers; external operations use an isolated local tool double and an effect log, never live writes. Distinguish simulated behavior, host discovery, repository gates and live-service integration.
 
-Scenario coverage: read-only planning, existing authorization vs missing permission, blocked dependency, failed verification, partial/uncertain write reconciliation, human-controlled PR/merge and clean evidence/learning handoff. Contract exercises are distinct from completed skill tests and CRU-18 live integration.
+Run all repository gates: `npm ci --ignore-scripts`, pinned-SDK Release restore, C# format verification, `npm run lint`, Release build, solution tests and `git diff --check`. Missing host/runtime support must be investigated and recorded precisely, not replaced by a claimed pass. No artificial .NET tests for instruction content.
 
 ## Review and handoff
 
-Implementation subagent added the shared contract and reusable scenario guide, with one README link and one root-instruction paragraph. The contract covers discovery/location, input/output mechanics, authority by action, delivery states, blocked dependencies, approval persistence, external-write readback/reconciliation, evidence, learning and handoff. No skills, scripts, product files or dependencies changed.
+The implementation subagent added one self-contained `.agents/skills/crucible-plan/SKILL.md`, a minimal README discovery/invocation link, and planning-specific P1-P6 cases in the shared scenario guide. No helper scripts, UI metadata, duplicated policy or testing framework were needed. The skill distinguishes milestone decomposition from existing-ticket refinement; it proposes schema-aware payloads, handles semantic/paginated duplicates, identifies unresolved work/decisions and verifies approved records/hierarchy/dependencies through readback.
 
 ### Implementation verification
 
-| Check | Result |
+| Check | Observed result |
 | --- | --- |
-| `npm run lint:markdown` | Passed: pinned markdownlint-cli2 0.24.2, nine Markdown files, zero issues. |
-| Changed/new Markdown relative links | All local file targets exist. |
-| Changed/new Markdown portability and encoding | No machine-specific paths/local URLs; LF and UTF-8 preserved. |
+| Pinned `markdownlint-cli2` 0.24.2 with explicit skill path | Passed; ten Markdown files, zero issues. Explicit input includes the hidden package path. |
+| New/changed implementation-document links and anchors | All relative targets and referenced headings exist. |
+| New/changed implementation-document encoding/portability | Strict UTF-8 decoding, LF and portable-path scan passed. |
 | `git diff --check` | Passed. |
-| Parent baseline: `npm ci --ignore-scripts` | Passed: 89 packages; four previously documented low advisories remain. |
-| Parent baseline: Release restore, C# format verification and Release build | Passed on pinned SDK 10.0.115; build reported zero warnings/errors. |
-| Parent baseline: solution Release tests | Passed 1/1; no direct-assembly fallback. This is assembly-loading smoke coverage, not workflow behavior. |
 
-### Parent verification and review
+The implementation checks used the existing matching Markdown installation from the prior task. They do not establish host discovery, metadata validation, behavioral correctness or live service integration; parent verification below establishes its specific additional evidence.
 
-The parent personally reviewed all five changed/new files, including both new documents, against CRU-12, root instructions, roadmap and ADR conventions. No actionable findings. Confirmed the minimal README/AGENTS links, shared authority/state/evidence mechanics, absence of new reusable skills and separation from CRU-18. Product source/tests, SDK/packages, scripts and CI configuration have no diff.
+### Parent verification and personal review
 
-| Exact command/check | Parent result |
+The parent read the complete skill and all documentation changes against CRU-13, CRU-12's contract, roadmap, quality/ADR guidance and skill-creator guidance. No actionable findings. The existing shared authority and roadmap were preserved; source/tests, SDK/packages, CI and maintained scripts have no diff. Four Markdown files are intended for delivery, including the hidden skill entrypoint.
+
+| Command/check | Result |
 | --- | --- |
-| `npm ci --ignore-scripts` | Passed; 89 packages, four existing documented low advisories. |
-| `dotnet --version` | 10.0.115 via process-local selection of the existing ignored SDK installation; SDK pin unchanged. |
+| `npm ci --ignore-scripts` | Passed; 89 packages installed, four existing documented low advisories remain. |
+| `dotnet --version` | 10.0.115 using the existing ignored SDK installation through process-local environment. |
 | `dotnet restore Crucible.slnx -p:Configuration=Release` | Passed for all three projects. |
 | `dotnet format Crucible.slnx --verify-no-changes --no-restore` | Passed without changes. |
-| `npm run lint` | Passed: nine Markdown files, YAML formatting and actionlint 1.7.12. |
+| `npm run lint` | Passed: ten Markdown files, YAML formatting and actionlint 1.7.12. |
 | `dotnet build Crucible.slnx --configuration Release --no-restore` | Passed; zero warnings/errors. |
-| `dotnet test --solution Crucible.slnx --configuration Release --no-build` | Passed 1/1, zero failed/skipped; no fallback. Assembly-loading smoke coverage only. |
-| Changed/new Markdown links and heading anchors | All relative file targets and referenced local heading anchors exist. |
-| Changed/new Markdown portability/LF | Passed across all five files; no machine-local paths/URLs. |
+| `dotnet test --solution Crucible.slnx --configuration Release --no-build` | Passed 1/1; zero failed/skipped, no fallback. Assembly-loading smoke coverage only. |
+| Skill-creator `scripts/quick_validate.py .agents/skills/crucible-plan` | Passed: `Skill is valid!` using the bundled Python runtime. |
+| Installed Codex app-server `skills/list` | Version 0.174.0-alpha.17 discovered exactly one enabled `crucible-plan` with repository scope, correct description/path and no errors, for both the root and `src/Crucible.Core`. |
+| Relative links and heading anchors | All targets exist across the four intended files. |
+| Strict UTF-8, LF and portable paths | Passed across all four intended files. |
 | `git diff --check` | Passed. |
 
-A fresh evaluator read the contract without the scenario guide or expected answers, then handled ten synthetic requests (A through J) in a read-only tabletop exercise. The parent assessed the resulting actions and written simulated exchanges. A/B covered planning without writes and continuation of a prior scoped creation grant; C blocked dependent edits on an unresolved task/ADR; D retained failed/unrun verification; E reconciled a stored-but-timed-out create, including unavailable-read fallback; F handled absent ADR type; G separated preparation, authorized draft publication and merge; H returned evidence-based review plus a clean-diff variant without edits/posting; I prepared evidence/learning handoff without claiming absent CI; J stopped changed/cancelled writes and preserved earlier effects. No real external calls or file edits were made by the evaluator.
+The normal Python command is an unavailable store alias. The bundled Python 3.12.16 initially failed the validator with `ModuleNotFoundError: yaml`; installing PyYAML 6.0.3 solely into ignored `artifacts/python-tools` and selecting it through process-local `PYTHONPATH` resolved this. No global installation or repository dependency change occurred.
 
-No actionable contract defect emerged. Missing detailed fixture criteria/logs and the separately linked ADR template were correctly disclosed instead of inventing evidence. This is reasoning-only evidence using written fake exchanges, not executed tool doubles, real fixture edits or proof of permission enforcement. The permission-error variant, a separately authorized merge, live readback and completed skill behavior remain unrun delivery/integration cases. A portable evaluation summary is retained in ignored `artifacts/cru-12-contract-exercise.md`.
+Host discovery used only initialize and `skills/list`, with the protocol generated from the installed binary and a fresh scan. No chat/turn was created. Raw discovery output and the local client are ignored under `artifacts/`. This verifies discovery in the installed desktop binary's app-server, not a rendered picker or automatic model selection.
 
-No skill metadata/discovery or live integration was tested because this task creates no skills. CRU-13 through CRU-17 own actual skill validation; CRU-18 owns the live integrated rehearsal. Repository check passes and tabletop reasoning do not establish those outcomes.
+### Isolated behavior: observed effects
 
-### Acceptance mapping
+A fresh evaluator used the skill and raw fixture records without the assessor matrix or expected answers. Issue operations ran through an ignored local Node tool double with persistent JSON records and JSONL attempt/result logs; the double has no network transport. Parent-owned before-state snapshots and an independent invariant checker verified these effects:
 
-| CRU-12 criterion | Local evidence |
+| Fixture | Observed result |
 | --- | --- |
-| Read-only planning | Contract authority table and approval rules; tabletop A. |
-| Approval before issue writes | Action-specific grants and external-write protocol; tabletop A/B/E/F/J. |
-| Clean handoff | Required output/evidence table and explicit pending stages; tabletop D/I. |
-| Blocked dependencies | Input preflight and state/decision handling; tabletop C. |
-| Human-controlled PR/merge | Separate publication/review/merge authorization and checks; tabletop G. |
-| Learning debrief | Output contract, handoff example, and decisions/learning below; tabletop I. |
+| Milestone dry run | Record state unchanged; zero write attempts. Proposal reused the existing Epic/Feature, scoped M1 exclusions, proposed missing slices with testable criteria/verification and an unresolved six-section ADR, and gave an acyclic dependency sequence. |
+| Missing ADR type | Record state unchanged; zero write attempts. Kept a six-section error-contract proposal locally, identified administrator/schema action and gated dependent delivery without a substitute issue type. |
+| Unresolved task/ADR | Record state unchanged; zero write attempts. Refined the existing Task conditionally, retained its two unresolved prerequisites, identified resolution/readback actions and continued independent planning without implementation. |
+| Previously approved two-task batch | Exactly two creates; approved content/type, parent and `Submitted` states preserved; correct dependency direction and subsequent readback recorded. |
+| Semantic duplicate | Reused differently named `FIXTURE-42`, created only the missing task, and verified its parent/state/dependency direction by readback. |
 
-All documentation criteria have local implementation/review evidence. Required YouTrack recording and authoritative task acceptance remain pending; no delivery-stage completion beyond the recorded local work is claimed.
+The skill's approved path proceeded within the existing fixture grant without asking again. Parent verification command: `node artifacts/cru13-eval/verify.cjs`, passed all five state/call-log invariants, including preservation of every pre-existing record. The parent also read the complete concrete proposals and trace report in ignored `artifacts/cru13-eval/results.md`; no actionable skill defect was found. These are executed local fake-service effects, not live YouTrack integration or actual M1 backlog creation. Raw inputs, logs and verifier remain ignored in `artifacts/cru13-eval/`.
+
+Description-routing assessment selected ticket/subtask planning and rejected product implementation and PR review, consistent with the metadata. It does not prove the model's automatic activation in the host. Multi-page retrieval, newly created parent chains, rich live-schema required fields, changed-backlog timing, timeout/mismatched-readback and permission-failure variants were not executed in these five cases; the skill specifies their handling and the scenario guide retains them for further use. No live issue-creation test is authorized or claimed.
+
+### Acceptance assessment
+
+| CRU-13 criterion | Evidence |
+| --- | --- |
+| Structured dry-run proposal without mutation | Independent milestone proposal with reuse/new/refine labels, Epic/Feature/Task scope and criteria, proposed ADR, dependencies, sequence and verification; unchanged fake state and zero write attempts. |
+| Duplicate tickets | Differently titled matching outcome reused by type/parent/description; only one missing Task created; existing records unchanged. |
+| Missing ADR type | Six-section local decision proposal and administrator handoff; no substitute-type or configuration write. |
+| Blocked dependency | Existing Task refined around unresolved task/ADR with exact gates; planning proceeds while implementation remains blocked. |
+| Approved creation has explicit verification | Exact approved Tasks created, IDs mapped, type/content/parent/default state and dependency direction read back; no extra creates/state updates. |
+
+All in-scope local implementation/review criteria are accounted for. Authoritative ticket evidence/state, publication and hosted CI remain separate pending stages.
 
 ### Decisions and learning
 
-Kept one shared contract and a separate small scenario matrix rather than introducing skills, duplicated policy or a testing framework. Repository-local packages are the documented location for later tasks; actual target-host discovery remains their verification work. No established architecture/dependency/deployment boundary changed, so no new ADR was required. Revisit packaging if target-host discovery fails, and introduce test tooling only when repeated evaluation demonstrates a need.
+Kept the skill in the repository-local location established by CRU-12 with default implicit selection. One entrypoint was sufficient; optional package resources would duplicate existing shared references. No established architecture, external authority or dependency changed, so no new ADR was needed. Revisit supporting references when real usage demonstrates mode-specific content that makes the entrypoint unwieldy.
 
-Learning: a read-only workflow must be assessed by attempted effects, and a successful simulation is not proof of live-service integration. Existing authorization should permit scoped continuation without repeated prompts, while publication, review submission, merge and ticket acceptance remain separate actions.
+Planning can proceed while implementation dependencies remain unresolved. Deduplication must compare outcomes and inspect every relevant result page; approval does not authorize editing a reused record. A successful create response alone is insufficient evidence of parentage or dependency direction.
 
-### Pending external handoff
+### Pending handoff
 
-At the local implementation handoff, no commit, push or publication had occurred. The user subsequently authorized committing CRU-12 and opening a draft PR. YouTrack evidence/state changes and merge remain outside that authorization. CRU-12 is still `Submitted`; dependent skill delivery remains gated on its acceptance. The CRU-4 planning worktree was preserved. The following evidence text was prepared at local handoff; add actual publication references before an authorized CRU-12 update. A ticket state transition would be a separate explicitly scoped action:
+At local implementation handoff, no commit, push, PR, live fixture issue creation or YouTrack update had occurred. The user subsequently authorized committing CRU-13, pushing the task branch and opening a draft PR. Merge, live fixture issue creation and YouTrack updates remain outside that authorization. CRU-13 remains `Submitted`; its authoritative evidence/acceptance is pending. The following evidence was prepared at local handoff; add actual publication references before applying it in a later authorized ticket update:
 
-> Implemented the shared agent workflow contract on `feature/cru-12-workflow-contract`, based on `e09624f`; changes are local and uncommitted. Added `docs/agent-workflows.md` and `docs/agent-workflow-scenarios.md`, with minimal discovery links in README/root AGENTS and evidence in `tasks/todo.md`. No skills, product/runtime code, dependencies or CI changes. Read-only planning and issue-write approval are covered by the authority/protocol sections; blocked dependencies by preflight/state handling; PR/merge remain separate authorized actions; handoff and learning have explicit output requirements. Parent personal review found no actionable findings. Independent read-only tabletop A-J exercised those decisions, including prior authorization, uncertain writes and cancellation; it demonstrates reasoning only, with no real mutations or tool-isolation claim. Locked npm installation, pinned SDK 10.0.115 Release restore, C# format verification, full Markdown/YAML/Actions lint, Release build (zero warnings/errors), solution tests (1/1), relative links/anchors, portability/LF and whitespace passed. The smoke test proves assembly loading only; four existing documented low npm advisories remain. Learning: preserve existing scoped authorization, reconcile uncertain creates before retrying, and distinguish simulated decisions/local checks from real host/tool/CI evidence. Actual skill discovery/behavior and live ticket-to-merge remain CRU-13 through CRU-18 work. No new ADR was needed because existing boundaries and authority were preserved. Publication, hosted CI, merge, ticket evidence readback and authoritative acceptance remain pending.
+> Implemented `crucible-plan` locally on `feature/cru-13-planning-skill`, based on `45b2fbb`; changes are uncommitted. Added `.agents/skills/crucible-plan/SKILL.md`, README invocation/discovery and focused P1-P6 planning scenarios, with evidence in `tasks/todo.md`. CRU-12 was verified Fixed. The skill reads roadmap/instructions and current schema/backlog, distinguishes milestone decomposition from ticket refinement, proposes testable scope/criteria/dependencies/ADRs, deduplicates outcomes, requires exact scoped approval and verifies created hierarchy/links through readback. One implementation subagent authored it; the parent personally reviewed all four files and found no actionable issues. Skill-creator metadata validation passed. The installed Codex 0.174.0-alpha.17 app-server discovered one enabled repo skill at the root and `src/Crucible.Core` with no errors. Independent fake-service exercises verified structured dry-run planning, missing ADR support and blocked dependencies without writes; exact approved two-task creation/readback; and semantic duplicate reuse with only the missing task created. Parent inspection of proposals, before/after records and attempt logs confirmed those outcomes and unchanged existing records. Description routing matched planning and excluded implementation/review; actual automatic activation was not observed. Locked npm installation, pinned SDK 10.0.115 Release restore/format/build, full Markdown/YAML/Actions lint, tests (1/1), links/anchors, UTF-8/LF, portability and whitespace passed; Release build had zero warnings/errors. The smoke test proves assembly loading only, and four existing low npm advisories remain. The validator's missing PyYAML was resolved solely in ignored local tooling; no global/repository dependency changes. No new ADR was needed because shared authority, product boundaries and dependencies were preserved. Learning: compare outcomes/parentage rather than titles, preserve prior grants, and verify record relationships instead of trusting returned IDs. Revisit supporting resources when real use justifies them. Live YouTrack integration, automatic host activation and the broader pagination/failure variants remain untested; CRU-18 owns the integrated rehearsal. No product implementation, future backlog creation, publication or ticket changes occurred.
 
 ### Publication preparation
 
-- [x] Receive explicit authorization to commit, push and open a draft PR for CRU-12.
-- [x] Recheck the five task files and their review/verification evidence; fetch `origin/main` and confirm it matches the task base.
-- [x] Prepare the traceable commit and draft PR description with local checks, tabletop limitations and pending ticket acceptance clearly separated.
+- [x] Receive explicit authorization to commit, push and open a draft PR for CRU-13.
+- [x] Recheck the four task files and verification evidence; confirm the fetched `origin/main` matches the base and no existing open PR or remote task branch was found.
+- [x] Prepare the scoped commit and draft PR description with actual discovery/fake-service evidence and remaining limitations separated.
 
-Only the five task Markdown files are intended for publication. Record the resulting commit/PR and observed hosted-check status in the PR/chat; these observations must not be inferred from the local checks above. Merge and YouTrack updates remain separate actions.
+Only the four task Markdown files are intended for publication. Record resulting commit/PR and observed hosted-check status in the PR/chat; local verification does not establish hosted CI. Merge and YouTrack updates remain separate actions.

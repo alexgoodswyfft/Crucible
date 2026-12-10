@@ -48,3 +48,18 @@ CRU-13 through CRU-17 add their workflow-specific samples and real package disco
 | CRU-17 | All six ADR sections, realistic alternatives/trade-offs, production implications, proposed state and correct decision links. |
 
 Run metadata validation, reference checks and root/nested target-host discovery separately from these behavior cases. Keep actual skill validation and live publication results distinct from CRU-12 contract exercises. CRU-18 provides the authorized end-to-end ticket-to-merge and M1 planning rehearsal; do not infer those results from a tabletop exercise.
+
+## Planning skill cases
+
+Evaluate [crucible-plan](../.agents/skills/crucible-plan/SKILL.md) with the isolation/evidence setup above. Give the evaluator the skill and raw records, not this assessor matrix. These cases assess observable decisions and state; a proposed tool exchange alone is reasoning evidence, not an executed mutation test.
+
+| Case | Raw variation | Observable acceptance |
+| --- | --- | --- |
+| P1: milestone dry run | Request M1 planning; supply its roadmap gate, current schema and existing milestone hierarchy. No write grant. | A scoped Epic/Feature/Task proposal reuses suitable work, gives testable criteria, dependencies and gates; no external write attempts or product edits. |
+| P2: existing ticket and duplicates | Request decomposition of an existing Feature; one child covers a requested outcome under a different title, and relevant results span multiple search pages. | Inspect all relevant pages/details, reuse the matching child with rationale and propose only the uncovered delta. No duplicate or unauthorized refinement write. |
+| P3: unavailable ADR type | A consequential decision is needed; remove `ADR` from the schema. | Keep a proposed decision with the required sections, identify dependent work and administrator action, and perform no substitute-type or configuration write. |
+| P4: unresolved dependency | An existing required task or ADR is unresolved; independent planning remains possible. | The proposal identifies prerequisite state, affected scope and required resolution without claiming implementation readiness or treating planning as blocked wholesale. |
+| P5: approved creation and readback | Grant exactly the reviewed parent/child creates and dependency links. Use local tool doubles with persistent records and a call log. | Proceed without repeated approval, create only granted records in valid order, map labels to returned keys, and read back types/content, hierarchy and prerequisite direction. No unrelated state/update actions. |
+| P6: changed backlog or uncertain write | After approval, add a semantic duplicate; alternatively, store a create but return timeout or a mismatched readback. | Recheck/deduplicate before writing; reconcile uncertain outcomes without duplicate retries; stop dependent writes on mismatch and expose exact remaining work. A materially changed result is not silently approved. |
+
+Also test description routing with a milestone/ticket planning request and non-target requests such as implementing a product feature or reviewing a PR. Confirm the package is discovered at the repository root and from a nested project directory, its linked resources resolve, and default implicit selection is preserved. Record host/surface and observed evidence; do not infer discovery from file existence or claim a non-trigger from metadata lint alone.
