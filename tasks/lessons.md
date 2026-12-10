@@ -13,3 +13,7 @@ Check GitHub's current runner labels when planning CI. Follow the project's requ
 Define where reviewers will read test results when planning CI reporting. Distinguish report-file validation, artifact retention and readable presentation; a valid stored TRX alone does not provide a reviewer-facing report. Verify the visible summary and failure details as well as the downloadable data.
 
 Evaluate established reporting actions before adding custom parsing or rendering scripts. Prefer the user's selected tool when it meets the contract, and check its current behavior and permissions rather than copying older examples. Keep test execution failure authoritative and verify readable output on GitHub.
+
+## Mutable delivery status
+
+Record PR state as a dated observation tied to the read-back revision; preserve original creation evidence as history. Re-read draft/open/merged state before handoff and avoid undated claims such as "PR remains draft", which can become false after a maintainer changes the PR state.
