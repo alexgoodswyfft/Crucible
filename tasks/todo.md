@@ -113,3 +113,68 @@ At local implementation handoff, no commit/push/PR or real issue mutation had oc
 - [x] Prepare a traceable commit and draft PR description separating actual local/fake/discovery evidence from unrun live integration.
 
 Only the four task Markdown files are intended for publication. Record the resulting commit/PR and observed hosted status in the PR/chat. Local results do not prove hosted CI; merge and YouTrack updates remain separate actions.
+
+## SDK 10.0.116: CVE-2026-128145 remediation
+
+### SDK update scope and expected behavior
+
+Update the exact SDK pin from 10.0.115 to 10.0.116 so development and CI use the bundled patched .NET 10.0.16 runtime. Audit active package, runtime, publishing, container and workflow references for independently affected copies. Preserve earlier verification records as historical evidence. No application features, target-framework changes, unrelated dependency upgrades, machine-wide installation changes or external writes are in scope.
+
+Branch: `feature/sdk-10.0.116`; baseline: `45b2fbb`. This change is directly authorized by the user; no CRU issue was assigned and the read-only CRU search for `128145` or `10.0.116` returned no issues. No architectural decision or task dependency is required for this servicing update. Plan mode is unavailable; this checklist tracks planning and verification.
+
+### SDK update execution checklist
+
+- [x] Inspect repository instructions, lessons, status, worktrees, active version references and locally installed SDKs.
+- [x] Create and attach an isolated worktree; delegate an independent read-only reference audit.
+- [x] Update the SDK pin and any other active references that require CVE remediation.
+- [x] Restore and inspect the complete package graph and effective runtime; verify no affected independent package versions remain.
+- [x] Run every configured quality check with SDK 10.0.116 and review the final diff.
+- [x] Record acceptance evidence, review, learning and remaining delivery stages.
+
+### SDK update verification plan
+
+Verify `dotnet --version` and `dotnet --info`, then run `npm ci --ignore-scripts`, `dotnet restore Crucible.slnx -p:Configuration=Release`, `dotnet format Crucible.slnx --verify-no-changes --no-restore`, `npm run lint`, `dotnet build Crucible.slnx --configuration Release --no-restore`, `dotnet test --solution Crucible.slnx --configuration Release --no-build` and `git diff --check`. Inspect direct/transitive resolved packages for `System.Text.Json`, `System.Formats.Cbor`, `Microsoft.Bcl.Cryptography` and runtime packages; verify built application runtime/dependency metadata and the runtime used to execute it. CI must continue deriving the SDK from `global.json`. Historical task evidence must remain accurate. Existing smoke tests prove assembly loading only; a source-level CVE regression test is outside this SDK servicing change.
+
+### SDK update review and handoff
+
+Changed only `global.json` and this execution record. The SDK pin remains exact (`rollForward: disable`, no prereleases). [SDK 10.0.116 release notes](https://github.com/dotnet/core/blob/main/release-notes/10.0/10.0.16/10.0.116.md) identify the bundled runtime as 10.0.16; the [Microsoft advisory](https://github.com/advisories/GHSA-jhxf-6qff-p2jg) lists that runtime as patched.
+
+Reference audit: CI already uses `global-json-file: global.json`; README and the quality guide refer to that authoritative pin. No separate runtime pins, containers, deployment manifests or self-contained publishing settings exist. Direct/transitive package listings and all three restored `project.assets.json` library maps contain none of the advisory's affected standalone or runtime packages. `net10.0` remains correct; generated runtime configuration's 10.0.0 framework minimum rolls forward to installed patches, and the host trace confirmed selection/loading of 10.0.16. Historical SDK references above retain their original verification meaning.
+
+| Command or evidence | Result |
+| --- | --- |
+| `dotnet --version`; `dotnet --info` | SDK 10.0.116; host and installed .NET 10 runtime 10.0.16. |
+| `npm ci --ignore-scripts` | Passed; four existing low npm advisories remain as documented in the quality guide. |
+| `dotnet restore Crucible.slnx -p:Configuration=Release` | Passed for all three projects. |
+| `dotnet list Crucible.slnx package --include-transitive --no-restore` | Passed; no independently referenced CVE packages. |
+| `dotnet list Crucible.slnx package --include-transitive --vulnerable --no-restore` | Passed; no known vulnerable packages reported by the configured NuGet source. |
+| `dotnet format Crucible.slnx --verify-no-changes --no-restore` | Passed. |
+| `npm run lint` | Passed: Markdown, YAML and actionlint. Initial Markdown failure in the appended checklist headings was corrected before the passing run. |
+| `dotnet build Crucible.slnx --configuration Release --no-restore` | Passed; zero warnings/errors. |
+| `dotnet test --solution Crucible.slnx --configuration Release --no-build` | Passed; 1/1 smoke tests. |
+| `dotnet src/Crucible.Cli/bin/Release/net10.0/Crucible.Cli.dll` with process-local host tracing | Passed; expected scaffold output, runtime 10.0.16 selected and CoreCLR loaded. Trace retained in ignored `artifacts/sdk-update-host-trace.log`. |
+| `git diff --check`; final scope/portability review | Passed; only the SDK pin and this record changed. |
+
+Independent read-only review found no actionable issues or missed active CVE references; it inspected the diff, restored assets and Release dependency metadata. It did not independently rerun the full checks or verify hosted CI.
+
+Learning and limitations: checking SDK selection alone does not prove the deployed runtime is patched; inspect independent packages and actual runtime resolution. Framework-dependent installations outside this checkout still need runtime 10.0.16 or later, and any separately distributed self-contained application needs rebuilding/redeployment. No deployment was identified in this repository. The existing smoke test is not an exploit regression test. No architecture decision or unrelated package update was needed.
+
+At the initial local handoff, changes were prepared on `feature/sdk-10.0.116` without a commit, publication, hosted CI, merge or YouTrack write. The user subsequently authorized committing, pushing and opening a draft PR. The branch was rebased onto updated `origin/main` at `bbb04a7`; the task-note conflict was resolved by retaining the complete newer CRU-13 record and appending this SDK record. The only delivery changes remain `global.json` and this record. After integration, locked npm installation, all Markdown/YAML/Actions lint, Release restore, C# format verification, Release build (zero warnings/errors) and solution tests (1/1) passed again. Record actual publication/check status in the PR/chat. Merge and YouTrack writes remain outside this authorization.
+
+No task was assigned; ticket creation/evidence recording remains a maintainer follow-up. Suggested evidence handoff: updated the exact SDK pin to 10.0.116, verified runtime 10.0.16 execution, audited CI/publishing and direct/transitive dependencies with no further CVE references requiring changes, and passed all configured local checks; historical evidence was preserved and the existing four low npm tooling advisories remain.
+
+## PR #8 conflict resolution
+
+Merge current `origin/main` at `d14052d` into the task branch without rewriting published history. Preserve CRU-14 skill/docs and its complete execution evidence; preserve the incoming exact SDK 10.0.116 pin and complete servicing-update record above. Earlier SDK 10.0.115 results remain historical evidence, not current-pin verification. Scope is integration and verification only; no new skill/product behavior or ticket writes.
+
+- [x] Inspect branch/status/worktrees and PR #8 conflict against fetched main; identify the shared-checklist conflict.
+- [x] Merge main without committing and resolve by retaining the full CRU-14 checklist plus the complete incoming SDK section.
+- [x] Verify both records and unchanged skill/docs with independent read-only review.
+- [x] Run all configured checks with current pinned SDK 10.0.116 and review the integration diff.
+- [x] Prepare the reviewed merge commit and normal push; record actual publication, mergeability and hosted-check results in the PR/chat.
+
+Independent read-only review found no actionable issues: the complete original CRU-14 record and incoming SDK section were preserved, the SDK configuration matches main byte-for-byte, skill/README/scenario files are unchanged from the pre-merge head, and only the SDK pin/checklist are part of the integration delta. No conflict markers or unmerged entries remain.
+
+Current-pin integration verification passed: `dotnet --version` is 10.0.116; locked npm installation, Release restore, C# format verification, full Markdown/YAML/Actions lint, Release build (zero warnings/errors), solution tests (1/1, no fallback), portability/LF and whitespace checks all passed. Four existing documented low npm advisories remain. Skill behavior/discovery fixtures were not repeated because their source is unchanged; historical results above remain distinct from this current-SDK verification.
+
+User authorization covers resolving and publishing the PR branch conflict, not merging PR #8 or updating YouTrack. Preserve actual publication/check status in the PR/chat without claiming local checks prove hosted CI.
