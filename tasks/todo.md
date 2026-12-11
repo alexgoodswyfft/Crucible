@@ -514,3 +514,21 @@ On December 11, 2026, published [draft PR #13](https://github.com/alexgoodswyfft
 All three hosted jobs, `ci-dotnet`, `ci-lint` and `ci-report`, passed on that proposal head: [CI run 48842200995](https://github.com/alexgoodswyfft/Crucible/actions/runs/48842200995). This records job conclusions, not visual report inspection or required-check enforcement. The full six-section recommendation was recorded in CRU-29's description through YouTrack MCP and independently read back byte-for-byte; Type ADR, State Submitted and existing relationship counts were preserved. CRU-30 was not modified. Both decisions still require maintainer joint review and an explicit acceptance outcome.
 
 This evidence-only checklist follow-up leaves the reviewed proposal hash unchanged. Final published head/base/readback, independent actual-PR assessment and hosted checks for that follow-up belong in the authoritative ticket handoff and chat, avoiding a self-referential commit. No product behavior or accepted contract is claimed; linked delivery tasks remain gated on the decisions.
+
+### CRU-29 joint-review correction plan
+
+The user authorized fixing the two P2 findings, updating affected proposals/PRs and rerunning combined verification. Plan mode is unavailable; this checklist records the plan. Expected behavior: the fully serialized appended manifest must satisfy the reader's bounds before mutation, and the paired documentation must pass lint together. Scope: this proposal/checklist, shared prevention lessons, the coordinated CRU-30 proposal/checklist and existing PR/ADR descriptions. Exclude product implementation, new dependencies, state acceptance and merge. Both ADRs remain Submitted and both PRs unmerged.
+
+- [x] Refresh current heads/base, proposal records, schema and clean worktree ownership.
+- [x] Specify bounded candidate serialization, diagnostics/preservation and meaningful boundary fixtures.
+- [x] Reconcile CRU-30's shared protocol and qualify its duplicate checklist headings.
+- [x] Independently review both corrections and run all quality-guide commands on their combined tree.
+- [x] Prepare scoped commits and publication/evidence payloads; final remote revisions/checks/readback are recorded in the authoritative ADR/PR handoff rather than a self-referential commit.
+
+### CRU-29 correction verification and handoff
+
+The complete serialized candidate now passes declaration/schema/depth and inclusive 1,048,576-byte checks before any generation or temporary write. Bounded serialization includes formatting/final newline; rejection uses `CRU-SCHEMA`/exit 1 and preserves original bytes with no staging/final output/temporary manifest. The protocol writes those same checked bytes. CRU-26 retains exact-limit/over-limit, normalization-only expansion, append expansion and accepted-readback delivery obligations; no product implementation is introduced. CRU-30 adopts the same preflight and its headings are qualified. Shared lessons capture both root causes.
+
+Independent correction review found no remaining actionable findings, confirmed shared ordering/preservation/diagnostics, reconstructed zero duplicate headings and checked both diffs. Parent inspected all changed content. On the combined corrected snapshot, every quality-guide command passed: `npm ci --ignore-scripts`; `dotnet restore Crucible.slnx -p:Configuration=Release`; `dotnet format Crucible.slnx --verify-no-changes --no-restore`; `npm run lint` (16 Markdown files, YAML and actionlint 1.7.12); `dotnet build Crucible.slnx --configuration Release --no-restore`; `dotnet test --solution Crucible.slnx --configuration Release --no-build`; and `git diff --check`. SDK 10.0.116; build zero warnings/errors; smoke test 1/1 with no failed/skipped/fallback. Four inherited documented low npm advisories remain.
+
+This proves documentation integration and the unchanged bootstrap baseline, not future product registration safety. Final evidence-only edits/pinned cross-reference receive renewed document/lint/whitespace checks. Publication/readback and final-head hosted CI belong in the authorized PR/ADR descriptions and chat; prior proposal hashes/revisions above remain historical. Neither merge nor decision acceptance is authorized. Both ADRs remain pending explicit maintainer approval.
