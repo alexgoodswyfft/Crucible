@@ -42,6 +42,15 @@ Use [the quality guide](docs/quality.md) for the complete Release build/test, C#
 
 The [CI workflow](.github/workflows/ci.yml) defines `ci-dotnet`, `ci-lint` and `ci-report` checks for PRs targeting `main` and pushes to `main`, using standard Ubuntu runners. Read the xUnit report on the workflow run's Summary page; raw TRX artifacts are retained for seven days. Required-check protection is a separate repository setting; the quality guide describes its configuration and verification.
 
+## Delivering a change
+
+1. Read the assigned CRU task and verify its required dependencies and decisions in YouTrack before implementation. Keep the detailed backlog and acceptance evidence there.
+2. Implement the scoped change on a task-specific branch, following the [engineering instructions](AGENTS.md), and run every check in the [quality guide](docs/quality.md#install-and-check).
+3. Prepare a PR with the CRU key, scope, verification results and remaining risks. Obtain authorization before publication; use the [PR creation skill](.agents/skills/crucible-create-pr/SKILL.md) for target and readback checks.
+4. Review the exact PR revision using the [PR review skill](.agents/skills/crucible-review-pr/SKILL.md), and verify its hosted CI results. Confirm merge authorization and review conditions before merging; then record authorized ticket evidence and acceptance.
+
+The [workflow contract](docs/agent-workflows.md#authority-and-approval) defines the separate authorization gates. Local checks, review, hosted CI, merge and ticket acceptance each need their own evidence.
+
 ## Solution layout
 
 | Project | Responsibility |

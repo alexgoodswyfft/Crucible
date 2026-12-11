@@ -362,3 +362,91 @@ Publication plan: recheck the final four-file diff and required checks, commit o
 Posted exact comment:
 
 > Implemented crucible-adr locally on feature/cru-17-adr-skill from 53c9293: focused skill, README invocation and A1-A5 scenario guidance. CRU-8/12 and transitive CRU-9/6 refreshed Fixed; existing ADR/workflow contracts retained. Fresh isolated evaluators produced a six-section Submitted proposal with realistic alternatives, disadvantages, production/recovery consequences, evidence limits and concrete revisit criteria. Proposal/missing-type/duplicate cases made zero write attempts; missing ADR type yields administrator handoff. Approved fake recording created exactly one Submitted ADR and two correctly directed/read-back links without repeated approval. Denied create stopped with no links; timed-out stored create reconciled without duplicate; unavailable reads left outcome unknown with no retry/dependent writes. Semantic duplicate on page two was reused. Parent verified all seven persisted effects and preserved repository/user bytes. Metadata, portable links/content and actual installed root/nested discovery passed. All configured local quality gates passed on SDK 10.0.116: Release build zero warnings/errors, tests 1/1; four existing low npm advisories remain. Independent review found no actionable issue. No product/configuration change or new ADR required. Learning: drivers and evidence make trade-offs reviewable; proposal recording is distinct from acceptance, and uncertainty requires reconciliation. Simulation does not prove live integration, automatic selection or CRU-18 rehearsal. Change is locally prepared and uncommitted; publication, hosted CI, merge and authoritative acceptance are pending, not claimed.
+
+## CRU-18: End-to-end workflow rehearsal
+
+This section records the December 11, 2026 prepublication checkpoint. Later publication, CI, merge and ticket observations must be recorded separately against their actual revisions. On resume, the YouTrack MCP was unavailable, so December 10 ticket observations below were not refreshed; current ticket readback and writes remain pending MCP access.
+
+### Scope and execution plan
+
+Source `a30a593`; clean isolated branch `feature/cru-18-workflow-validation`. The assigned contract is a small non-product change through implementation, local checks, PR creation/review, hosted CI, authorized merge and ticket evidence/acceptance, plus an M1 planning dry run with zero future-ticket writes. Plan mode is unavailable; this checklist is the execution plan.
+
+Expected change: add a concise README contributor delivery sequence linking existing authoritative guidance. Boundaries: README and this execution record; a read-only M1 proposal stays in ignored local artifacts until reviewed for inclusion. Exclusions: product behavior, architecture changes, dependencies/tool pins, infrastructure, future backlog writes and unrelated historical evidence. No new ADR is needed for navigation/documentation.
+
+Preflight initially stopped because required CRU-17 was Submitted despite merged PR #11 and successful hosted checks. The user reconciled acceptance; fresh YouTrack read on December 10, 2026 confirms Fixed. This was a real dependency gate, with no dependent implementation or external write attempted before resolution. Seven direct prerequisites are CRU-7, CRU-11 and CRU-13 through CRU-17. Open hierarchy parents alone do not block delivery.
+
+- [x] Retrieve CRU-18, live schema, dependency states, instructions and lessons; inspect and attach isolated checkout.
+- [x] Confirm CRU-17 acceptance by fresh authoritative read after maintainer resolution.
+- [x] Inspect prerequisite outcomes/decisions and map acceptance evidence.
+- [x] Implement the small README contributor sequence after scope check-in.
+- [x] Produce and review the M1 dry-run proposal against all existing backlog records.
+- [x] Verify relative links, consistency, portability and the complete diff; run all quality-guide commands.
+- [x] Obtain independent assessment and prepare exact draft PR and ticket-evidence payloads.
+- [ ] Publish the scoped draft only when authorized; independently read back head/base/body/draft.
+- [ ] Review the actual published PR and observe all three hosted CI checks on its final head.
+- [ ] Verify exact head/base, checks and review conditions before a separately authorized merge.
+- [ ] Verify merged revision; record approved YouTrack evidence and acceptance with readback.
+- [ ] Account for every M0 exit criterion and leave M1 implementation gated until M0 is confirmed.
+
+### CRU-18 verification and review
+
+The nine-line README addition connects task/dependency retrieval, scoped implementation, full checks, PR preparation, exact-revision review, CI, authorized merge and ticket evidence. Parent inspected the entire delta; historical checklist bytes and all runtime/configuration files are preserved. A single navigation section reusing existing contracts is simpler than another workflow document. Revisit it when the authoritative delivery sequence changes; no architecture decision is introduced.
+
+Every direct prerequisite is Fixed after the maintainer's CRU-17 reconciliation. Full issue descriptions and available comments were read; prerequisite outcomes are present in merged README/skills, the workflow/quality contracts and delivery evidence. Independent live relationship searches covered every page and traced CRU-7 to CRU-6; CRU-11 to CRU-10/6; CRU-13 to CRU-12; CRU-14 to CRU-12/10; CRU-15/16 to CRU-12/11; CRU-17 to CRU-12/8; CRU-10 to CRU-9/6; CRU-12 to CRU-9/8; and CRU-9 to CRU-8/6. CRU-8 has no prerequisite. All are Fixed with no cycle or unresolved reference. CRU-19 explicitly records Alex's accepted xUnit v3/MTP decision; current central pins and dependency direction remain unchanged. Some older evidence is local-only; this run executes the current baseline afresh.
+
+| Command/check | Observed result on the README and execution-record delta |
+| --- | --- |
+| `npm ci --ignore-scripts` | Passed; 89 packages, four inherited low advisories. |
+| `dotnet --version` | 10.0.116, matching `global.json`. |
+| `dotnet restore Crucible.slnx -p:Configuration=Release` | Passed all three projects. |
+| `dotnet format Crucible.slnx --verify-no-changes --no-restore` | Passed without changes. |
+| `npm run lint` | Passed: 14 Markdown files, YAML formatting/parsing and actionlint 1.7.12. |
+| `dotnet build Crucible.slnx --configuration Release --no-restore` | Passed, zero warnings/errors. |
+| `dotnet test --solution Crucible.slnx --configuration Release --no-build` | Passed 1/1, zero failed/skipped; no fallback. |
+| `node artifacts/check-docs.cjs README.md tasks/todo.md` | Passed relative links/anchors, strict UTF-8/LF/final newline, portable paths/URLs and original historical checklist preservation. An initial helper regex falsely matched an HTTPS scheme as a drive path; corrected the probe and reran successfully. |
+| `git diff --check` | Passed. |
+
+The existing .NET smoke test proves assembly loading only; direct documentation/link/consistency review assesses this change. Publication, hosted CI, merge and ticket acceptance are pending. Initial identity search across all PR states found no matching head/base. GitHub integration cannot read branch protection (403); existing maintainer CLI read returned 404, explicitly "Branch not protected". Rulesets readback is empty. No remote administration change was attempted. Therefore required-check enforcement is unverified; verify all three successful CI jobs before any authorized merge and retain this limitation in M0 evidence.
+
+Independent read-only review of the complete two-file candidate, full M1 proposal, current task/schema/direct dependencies and accepted CRU-19 found no actionable finding. Reviewer personally reran Markdown, links/anchors, content/preservation and whitespace checks; broader .NET/full-lint results remain parent-executed evidence. A Python helper was unavailable through the Windows Store alias; the reviewer used a passing native PowerShell link check instead. Local report is ignored `artifacts/cru18-review.md`. Exact draft body and prepublication evidence text are prepared in ignored `artifacts/cru18-pr-body.md` and `artifacts/cru18-prepublication-evidence.md`; neither has been posted. Reassess the actual published revision before claiming PR review.
+
+### CRU-18 M1 planning dry-run result
+
+A focused independent planner applied `crucible-plan` to the actual roadmap, live schema and all 19 visible CRU records, including full descriptions, available comments, parentage, dependencies and accepted CRU-19. Search returned `hasNextPage: false`; semantic comparison found no existing M1 Epic/Feature/Task or manifest/template decision to reuse. Existing CRU-6 through CRU-17 provide foundation/workflow capabilities and CRU-19 supplies the accepted test-runner choice; none should be recreated or reparented. CRU-18 supplies the pending M0 exit evidence. A separate reviewer checks the resulting proposal, not just the planner's conclusions.
+
+The following is a conditional proposal, not a second live backlog or permission to implement M1. Stable labels are not issue keys. Every proposed record targets CRU with initial State Submitted; no assignee, estimate, date or version is invented. Exclude deployment, Pulumi, Docker/cloud lifecycle, external registries, extra service kinds and M2+ operations. Keep CLI parsing/presentation separate from Core orchestration; create no speculative project. Each Task must provide success/failure evidence, full repository gates, reviewed revision, limits and learning in its eventual authorized YouTrack handoff.
+
+| Label / action | Type / proposed parent | Title, objective and acceptance |
+| --- | --- | --- |
+| M1-E / create | Epic / none | First golden path: from a clean temporary directory, initialize workspace, discover the API template, scaffold one service, validate its manifest, restore/build/test generated output and run its documented HTTP endpoint with owned cleanup. This is the roadmap's M1 exit gate. |
+| M1-F1 / create | Feature / M1-E | Initialize and validate a local workspace: T1/T2 pass through public CLI commands, useful diagnostics, accepted schema and preservation of unrelated files. |
+| M1-F2 / create | Feature / M1-E | Discover and scaffold the first API template: T3-T6 produce buildable, tested, runnable source whose manifest and generated output agree. |
+| M1-T1 / create | Task / M1-F1 | Initialize a workspace: implement only D1-approved command/empty representation; read back success, test help/exit/error behavior, repeated initialization and occupied/invalid targets without silent overwrite. Test Core and actual CLI contracts. |
+| M1-T2 / create | Task / M1-F1 | Validate service manifests: prove valid empty/service cases and useful errors for malformed input, unsupported versions, missing values, duplicate identities and escaping paths under D1 policy; validation must preserve file bytes. |
+| M1-T3 / create | Task / M1-F2 | Discover the built-in API template: list stable D2-approved identity/metadata; unknown identifiers fail usefully; discovery makes no output files or external registry calls. |
+| M1-T4 / create | Task / M1-F2 | Generate and register an API service: generated output restores/builds and manifest paths validate; invalid names/paths, duplicate identity, unknown template, occupied destination and controlled failure preserve existing files and approved output/manifest consistency. |
+| M1-T5 / create | Task / M1-F2 | Include meaningful generated API tests: use accepted CRU-19/D2 policy; prove API success/boundary behavior and deliberately break it in disposable generated output to observe a failing test. Compilation alone is insufficient. |
+| M1-T6 / create | Task / M1-F2 | Verify/document M1 end to end: real public commands, generated restore/Release build/tests, owned local process and HTTP response; test invalid/repeat-create paths, bound startup/HTTP timeouts and clean only owned output/processes. Exercise deterministic CI path where supported and expose unavailable prerequisites. |
+| M1-D1 / create | ADR / none | Define the first versioned workspace, manifest and public command contract; proposed Submitted decision, not accepted design. |
+| M1-D2 / create | ADR / none | Select the built-in API template and generation boundary; proposed Submitted decision, not accepted design. |
+
+Exact proposed dependencies (delivery `depends on` prerequisite): E depends on CRU-18; T1 on CRU-18/D1; T2 on T1/D1; T3 on CRU-18/D2; T4 on T1/T2/T3/D2; T5 on T4/D2; T6 on T1/T2/T3/T4/T5. Proposed hierarchy is exactly the table. Proposed traceability: D1 `relates to` E/F1/F2; D2 `relates to` E/F2; T5 `relates to` CRU-19. No cycle or undefined label exists. After recorded M0 completion and relevant decisions, T1/T3 may proceed independently, then T2, T4, T5 and T6. Decision acceptance does not complete delivery work. Refine a Task after decisions if it exceeds session-sized scope.
+
+| Required ADR section | M1-D1 proposal | M1-D2 proposal |
+| --- | --- | --- |
+| Context | Initialization/validation/registration need a persisted public contract; filename, format/version, identity/path, overwrite and CLI diagnostics are unsettled. | Discovery/generation need identity/version, template source/substitution, side-effect ownership and generated SDK/package/test policy. |
+| Alternatives | Versioned JSON uses built-in parsing but lacks comments; YAML adds authoring familiarity with parser/ambiguity cost; directory inference removes a file but loses the explicit declarative contract. | Built-in file templates have bounded dependencies but require substitution/upgrade maintenance; .NET template tooling reuses mature generation with subprocess/SDK compatibility cost; remote registries add trust/network/versioning beyond M1. |
+| Rationale | Evaluate minimal versioned JSON first; this is unaccepted. Review empty/one-service examples, concrete syntax/exit behavior, unknown-field/version/path rules and update failure behavior before selecting a contract. | Compare built-in files and SDK tooling against one actual service example before recommendation/acceptance. Select the smallest maintainable option meeting runnable/tested output and existing project boundaries; exclude remote registries. |
+| Consequences | Versioning/diagnostics add work; containment and failure policy protect developer files. Do not claim crash durability from rename or add provider/secrets fields speculatively. | Either option must avoid overwrite, maintain manifest consistency, propagate errors/cancellation and verify generated dependencies. Separate network restore from generation; no undeclared runtime requirements or speculative projects. |
+| Learning | Inspection proves the contract is absent; no parser/path/crash experiment was executed and JSON superiority is unproven. | Current CLI references Core; no generation implementation or comparison has been exercised. Bootstrap smoke/CI evidence does not prove generated API behavior. |
+| Revisit Criteria | Before a new service kind/schema migration; after material editing/path problems; when update/recovery needs exceed accepted policy. | Before a second template family/external source; after substitution correctness or SDK compatibility failures; when measured maintenance/process cost changes the trade-off. |
+
+The full local proposal is retained in ignored `artifacts/m1-dry-run.md`; this record condenses its reviewed payloads. Proposed batch: eleven creates (one Epic, two Features, six Tasks, two ADRs) plus only the hierarchy/dependency/traceability links stated above. No updates to reused records, decision acceptance, state transitions or M1 implementation are proposed. Before any separately approved batch, refresh schema/backlog/decisions/CRU-18 evidence, deduplicate, map labels to returned keys, create approved parents before children, read back full fields/content/state/parent, then apply/read back approved relationships. Stop/reconcile uncertainty before dependent writes.
+
+Actual planning effect: one ignored proposal file, zero YouTrack issue/draft/comment/link/state write attempts and zero GitHub writes. Parent will record any later CRU-18 publication separately. Read-only planning is complete; M1 implementation and future ticket creation remain gated on M0 confirmation, relevant decision acceptance and their own scoped authorization.
+
+### CRU-18 learning and pending handoff
+
+The dependency gate demonstrated why merged files and green CI cannot replace current task acceptance: CRU-17 was still Submitted until maintainer reconciliation. A useful dry run compares outcomes across the full backlog and surfaces unresolved public contracts before product edits. Two focused decision proposals preserve review of real trade-offs without inventing accepted architecture. Local checks, independent review, publication, CI, merge and ticket acceptance remain distinct observations.
+
+Prepared publication target: `alexgoodswyfft/Crucible`, base `main`, head `feature/cru-18-workflow-validation`, draft, title `CRU-18 Document and rehearse the contributor delivery workflow`. Only README and this execution record are intended. Scoped commit/push/draft publication, any remote review submission, merge and YouTrack writes require applicable authorization under the workflow contract. M0 acceptance cannot yet be claimed: actual publication/PR review/hosted CI/authorized merge and authoritative ticket evidence are outstanding, and required-check enforcement remains unverified. Do not start M1 from this planning result.
