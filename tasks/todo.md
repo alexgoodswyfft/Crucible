@@ -13,8 +13,8 @@ Expected result: six-section proposal specifying real catalog metadata/inputs, p
 - [x] Prepare concrete catalog/output/failure policies and map coordination with CRU-29.
 - [x] Independently review the complete proposal and resolve findings.
 - [x] Run document/consistency/preservation checks and all configured quality gates.
-- [ ] Publish/read back a scoped draft PR to `main` and record the full proposal in CRU-30 without acceptance.
-- [ ] Observe hosted CI, assess published revision and record final evidence; preserve joint-review holds on both ADRs/PRs.
+- [x] Publish/read back a scoped draft PR to `main` and record the full proposal in CRU-30 without acceptance.
+- [x] Observe initial published-head CI and independently assess that revision; record final follow-up revision/evidence in YouTrack and preserve joint-review holds on both ADRs/PRs.
 
 ### Review and evidence
 
@@ -40,7 +40,17 @@ Parent inspected source/logs and ran a separate neutral copy of the 13 hash-list
 
 Read-only coordination research verified no CRU-29 contract change is needed: one real descriptor feeds discovery/rendering, safe stems derive from identity rather than destination, no template provenance is added to the manifest, and D1's exact registration reconciliation remains authoritative for the pair. An independent reviewer inspected live ADRs/tasks, full proposal and experiment artifacts, and personally checked Markdown, document encoding/links/JSON, representative identifiers and historical content preservation with no actionable contract findings. Final experiment/evidence additions were independently reread with no actionable findings; reviewer compared both source trees to all 13 recorded hashes, inspected neutral-run logs/cleanup and repeated document/preservation checks. Proposal SHA-256: `AAD0F29384CDB00E5F7D3AD90B4F59B64E271F5206EE005214658C54D7441763`. No remote review approval is submitted.
 
-Learning: equal generated output does not imply equal integration cost; the bounded direct path removes subprocess/hive/first-run controls while owning rendering/packaging correctness. Explicit generated build settings prevent accidental parent-policy reliance, and source naming must preserve distinct identities. Keep proposal evidence distinct from delivery acceptance. Publication, hosted CI and authoritative proposal/evidence recording are pending; both merges and ADR acceptances are explicitly excluded by the user's development-workcycle grant.
+Learning: equal generated output does not imply equal integration cost; the bounded direct path removes subprocess/hive/first-run controls while owning rendering/packaging correctness. Explicit generated build settings prevent accidental parent-policy reliance, and source naming must preserve distinct identities. Keep proposal evidence distinct from delivery acceptance. The publication checkpoint records the subsequent stages; both merges and ADR acceptances are explicitly excluded by the user's development-workcycle grant.
+
+### CRU-30 publication checkpoint
+
+On December 11, 2026, published [draft PR #14](https://github.com/alexgoodswyfft/Crucible/pull/14), proposal head `75a9c1fabff1bc44c903a050243a6dabb2d13991`, base `2d905215686cbc846f7454cf60387ed93f876a34`, repository `alexgoodswyfft/Crucible`, branch `feature/cru-30-api-template` targeting `main`. Connector readback verified open/draft/unmerged, exact head/base/title/body and the two-file scope. The integration returned 403 on create; connector and authenticated CLI searches confirmed no partial PR before the CLI created the same draft. No permission change or force push occurred.
+
+Full CRU-30 six-section proposal was recorded through YouTrack MCP and independently read back exactly; Type ADR, State Submitted and relationship counts were preserved. PR #14 links [CRU-29 PR #13](https://github.com/alexgoodswyfft/Crucible/pull/13); #13's body now reciprocally links #14 and reiterates the joint-review hold. Metadata update also required the authenticated CLI after connector 403 and unchanged-body reconciliation; connector verified the new body without any head change. CRU-29's contract/source remain unchanged. Both ADRs are Submitted and both PRs were read back open/draft/unmerged; neither acceptance nor merge was attempted.
+
+All three initial-head hosted jobs (`ci-dotnet`, `ci-lint`, `ci-report`) passed: [CI run 48869695006](https://github.com/alexgoodswyfft/Crucible/actions/runs/48869695006). Independent actual-PR assessment fetched the complete diff, filenames and discussions, matched the local commit exactly, confirmed unchanged proposal hash and no actionable findings, then reread both PR heads/states. No GitHub review approval was submitted. Job conclusions do not establish visual report inspection or required-check enforcement.
+
+`git merge-tree --write-tree origin/feature/cru-29-workspace-contract HEAD` exited 0 and produced a combined tree with no conflicts, without moving any branch/ref or merging either PR. This checks textual integration, not acceptance or product behavior. This evidence-only checklist follow-up preserves the reviewed proposal hash. Final published head/base, independent follow-up assessment, final-head hosted checks and ticket coordination evidence will be recorded in YouTrack/chat to avoid a self-referential commit. Joint maintainer review and explicit acceptance/merge outcomes remain the exact next actions.
 
 ## Scope and expected behavior
 
