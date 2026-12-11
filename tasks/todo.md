@@ -479,9 +479,9 @@ Boundaries: `docs/proposals/cru-29-workspace-contract.md`, its examples/isolated
 - [x] Prepare complete contract examples, diagnostics, containment/casing/link rules and normal failure semantics coordinated with CRU-30.
 - [x] Review the proposal independently; resolve concrete gaps without implementing dependent product tasks.
 - [x] Run document/example checks and all quality-guide gates; record scope, evidence and limitations.
-- [ ] Commit/push the scoped change and publish/read back a draft PR targeting `main` under the requested development workcycle.
-- [ ] Observe final-head hosted checks and record CRU-29 proposal/evidence without accepting it.
-- [ ] Leave PR unmerged and ADR acceptance pending joint review with CRU-30.
+- [x] Commit/push the scoped change and publish/read back a draft PR targeting `main` under the requested development workcycle.
+- [x] Observe initial published-head hosted checks and record the full CRU-29 proposal without accepting it; record final revision/CI evidence in the authoritative ticket handoff.
+- [x] Leave PR unmerged and ADR acceptance pending joint review with CRU-30.
 
 ### Review and evidence
 
@@ -503,6 +503,14 @@ Parent inspected current task, related work, accepted CRU-19, CRU-18 M0 evidence
 
 Disposable experiments and their limits are recorded in the proposal's Learning section. Native JSON syntax, a real Windows junction and the sibling-prefix pitfall were exercised. A precommit failure model does not prove generator/replacement safety. The separate parser probe built against 3.0.1 and exercised 36 processes; it exposed native colon forms, informational precedence, directive consumption and option-like string values, which are explicit in the proposed policy. Production parser adaptation, Unix link behavior, cancellation, registration failures and generated API behavior remain delivery-task obligations after acceptance.
 
-Learning: explicit contracts must account for library defaults and filesystem semantics rather than infer behavior from names. Strict parsing is available in the pinned platform, but path containment and mutation consistency still need domain rules and real delivery tests. The smallest coherent result here is a reviewable proposal, with no premature product scaffolding. Independent review, exact published revision, hosted CI and authoritative proposal evidence are the remaining development stages; merge and maintainer acceptance remain intentionally pending.
+Learning: explicit contracts must account for library defaults and filesystem semantics rather than infer behavior from names. Strict parsing is available in the pinned platform, but path containment and mutation consistency still need domain rules and real delivery tests. The smallest coherent result here is a reviewable proposal, with no premature product scaffolding. The publication checkpoint below records the later development stages; merge and maintainer acceptance remain intentionally pending.
 
 Independent review read live CRU-29/30, CRU-23 through CRU-26, accepted CRU-19 and CRU-18 evidence, plus the complete candidate and disposable experiment source/results. It found two P2 wording gaps: uncertain replacement could not support a blanket original-byte guarantee, and temporary-manifest cleanup needed explicit ownership/reporting. Both were corrected and independently reread with no remaining actionable findings. Final proposal SHA-256 at that review: `A79AD1169C3372941AC5865159C8165ECEA9D0D57F9BCFF77C6042661ABBFBF6`. Reviewer personally checked JSON examples, relative link, final newline and whitespace; full quality gates are parent-executed evidence. Parent reran Markdown/document checks after the edits. No remote review approval is implied.
+
+### CRU-29 publication checkpoint
+
+On December 11, 2026, published [draft PR #13](https://github.com/alexgoodswyfft/Crucible/pull/13), proposal head `c00e64e759d836fea6736badbe547eedd6fbd855`, base `2d905215686cbc846f7454cf60387ed93f876a34`, repository `alexgoodswyfft/Crucible`, head branch `feature/cru-29-workspace-contract`, base `main`. Connector readback verified open/draft/unmerged identity, exact head/base/title/body and the two-file scope. Integration creation returned 403 (resource not accessible); connector and authenticated CLI searches both confirmed no partial PR before CLI created the same authorized draft. No permission change, force push or merge was attempted.
+
+All three hosted jobs, `ci-dotnet`, `ci-lint` and `ci-report`, passed on that proposal head: [CI run 48842200995](https://github.com/alexgoodswyfft/Crucible/actions/runs/48842200995). This records job conclusions, not visual report inspection or required-check enforcement. The full six-section recommendation was recorded in CRU-29's description through YouTrack MCP and independently read back byte-for-byte; Type ADR, State Submitted and existing relationship counts were preserved. CRU-30 was not modified. Both decisions still require maintainer joint review and an explicit acceptance outcome.
+
+This evidence-only checklist follow-up leaves the reviewed proposal hash unchanged. Final published head/base/readback, independent actual-PR assessment and hosted checks for that follow-up belong in the authoritative ticket handoff and chat, avoiding a self-referential commit. No product behavior or accepted contract is claimed; linked delivery tasks remain gated on the decisions.
