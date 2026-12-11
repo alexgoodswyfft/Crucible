@@ -465,3 +465,44 @@ On December 11, the user authorized committing/pushing the two reviewed files an
 Independent actual-PR assessment retrieved the complete published delta/discussions and confirmed it matches the reviewed candidate. No actionable finding; build/report logs show zero warnings/errors, 1/1 tests, TRX upload and Markdown summary generation. Visual Summary rendering was not inspected. The read-only report is retained locally at `artifacts/cru18-published-review.md`; no GitHub review was submitted. The local M1 dry run attempted no future-backlog writes.
 
 The resumed session's YouTrack MCP initialization failed and tools remained absent even after the local service was reachable. The user requested MCP preference; browser fallback stopped. No ticket refresh/write is claimed and no alternate ticket API or browser mutation was used. Merge, ticket acceptance and M0 completion remain pending. This evidence-only follow-up changes only the execution record; final head, narrow follow-up review and hosted checks belong in the chat/authorized ticket evidence to avoid a self-referential commit.
+
+## CRU-29: Workspace, manifest and M1 CLI proposal
+
+### Scope and plan
+
+Source `2d90521`; clean isolated branch `feature/cru-29-workspace-contract`. CRU-29 is an existing Submitted ADR, not a product implementation task. Plan mode is unavailable in this host; this checklist records the plan. Expected result: a six-section proposal with concrete valid/invalid manifests, exact command/help/exit examples, parser comparison and explicit path/write policies. YouTrack remains authoritative; the repository document is a review attachment, not an accepted parallel decision.
+
+Boundaries: `docs/proposals/cru-29-workspace-contract.md`, its examples/isolated evidence, and this checklist. Exclude product commands, new production dependencies, CRU-30 delivery, acceptance and merge. CRU-18 is Fixed with M0 exit evidence. CRU-29 has no required prerequisite; CRU-30 remains Submitted and coordinated registration/template details require joint review. Preserve CLI to Core direction and accepted CRU-19.
+
+- [x] Read task, related delivery contracts, decisions, instructions and lessons; inspect and attach isolated checkout.
+- [x] Compare manifest formats and CLI parser approaches using current primary sources and disposable probes.
+- [x] Prepare complete contract examples, diagnostics, containment/casing/link rules and normal failure semantics coordinated with CRU-30.
+- [x] Review the proposal independently; resolve concrete gaps without implementing dependent product tasks.
+- [x] Run document/example checks and all quality-guide gates; record scope, evidence and limitations.
+- [ ] Commit/push the scoped change and publish/read back a draft PR targeting `main` under the requested development workcycle.
+- [ ] Observe final-head hosted checks and record CRU-29 proposal/evidence without accepting it.
+- [ ] Leave PR unmerged and ADR acceptance pending joint review with CRU-30.
+
+### Review and evidence
+
+The [review attachment](../docs/proposals/cru-29-workspace-contract.md) proposes strict versioned JSON and System.CommandLine 3.0.1 in CLI only, with concrete empty/one-service fixtures, invalid cases, help/exits, explicit workspace selection, portable identity/path/link policy and output-first/manifest-last ordinary failure semantics. No product, dependency, project or roadmap change is made. CRU-30's template/catalog/generator choice remains open; the shared boundary must be reconciled in joint review, not implicitly accepted here. YouTrack remains authoritative.
+
+Parent inspected current task, related work, accepted CRU-19, CRU-18 M0 evidence and all three existing ADR records; there is no other workspace/CLI decision to reuse. No issue creation, link change, CRU-30 write or acceptance is included. The user authorized this development workcycle, including scoped PR preparation/publication, and explicitly prohibited merge before joint CRU-29/CRU-30 review and acceptance.
+
+| Check | Observed local result |
+| --- | --- |
+| `dotnet --version` | 10.0.116, matching the pin. |
+| `npm ci --ignore-scripts` | Passed; 89 packages; four inherited low advisories remain as documented in the quality guide. |
+| `dotnet restore Crucible.slnx -p:Configuration=Release` | Passed all three projects. |
+| `dotnet format Crucible.slnx --verify-no-changes --no-restore` | Passed without changes. |
+| `npm run lint` | Passed Markdown, YAML and actionlint 1.7.12. |
+| `dotnet build Crucible.slnx --configuration Release --no-restore` | Passed, zero warnings/errors. |
+| `dotnet test --solution Crucible.slnx --configuration Release --no-build` | Passed 1/1, zero skipped; no fallback. This is assembly smoke coverage only. |
+| `node artifacts/check-cru29.cjs` | Passed two JSON fixtures, six ADR sections, relative links, UTF-8/LF/control-character checks, portable new content and byte-for-byte historical checklist prefix preservation. |
+| `git diff --check` | Passed; repeat on the final staged delta before publication. |
+
+Disposable experiments and their limits are recorded in the proposal's Learning section. Native JSON syntax, a real Windows junction and the sibling-prefix pitfall were exercised. A precommit failure model does not prove generator/replacement safety. The separate parser probe built against 3.0.1 and exercised 36 processes; it exposed native colon forms, informational precedence, directive consumption and option-like string values, which are explicit in the proposed policy. Production parser adaptation, Unix link behavior, cancellation, registration failures and generated API behavior remain delivery-task obligations after acceptance.
+
+Learning: explicit contracts must account for library defaults and filesystem semantics rather than infer behavior from names. Strict parsing is available in the pinned platform, but path containment and mutation consistency still need domain rules and real delivery tests. The smallest coherent result here is a reviewable proposal, with no premature product scaffolding. Independent review, exact published revision, hosted CI and authoritative proposal evidence are the remaining development stages; merge and maintainer acceptance remain intentionally pending.
+
+Independent review read live CRU-29/30, CRU-23 through CRU-26, accepted CRU-19 and CRU-18 evidence, plus the complete candidate and disposable experiment source/results. It found two P2 wording gaps: uncertain replacement could not support a blanket original-byte guarantee, and temporary-manifest cleanup needed explicit ownership/reporting. Both were corrected and independently reread with no remaining actionable findings. Final proposal SHA-256 at that review: `A79AD1169C3372941AC5865159C8165ECEA9D0D57F9BCFF77C6042661ABBFBF6`. Reviewer personally checked JSON examples, relative link, final newline and whitespace; full quality gates are parent-executed evidence. Parent reran Markdown/document checks after the edits. No remote review approval is implied.
