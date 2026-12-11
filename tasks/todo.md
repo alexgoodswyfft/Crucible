@@ -1,5 +1,75 @@
 # CRU-14: Ticket implementation skill
 
+## CRU-30: Built-in API template and generation proposal
+
+### CRU-30 scope and plan
+
+Source `2d90521`; clean isolated branch `feature/cru-30-api-template`. CRU-30 is a Submitted ADR; this work prepares a decision and isolated evidence, not dependent product implementation. Plan mode is unavailable, so this checkable execution plan supplies scope/verification upfront. Coordinate with CRU-29 at PR #13 head `2d88d22`, also Submitted and unmerged. CRU-18 is Fixed with M0 exit evidence; CRU-19 remains the accepted xUnit v3/MTP policy. Neither unresolved ADR blocks comparative proposal research, but both gate their delivery tasks.
+
+Expected result: six-section proposal specifying real catalog metadata/inputs, packaging/rendering boundary, generated layout/SDK/packages/test/run contract, safe substitutions and shared registration/cleanup/cancellation semantics. Compare direct assets and SDK template tooling using the same disposable API. Exclude product commands/assets, production dependencies/projects, CRU-29 decision changes, deployment/cloud/Docker, acceptance and merge. YouTrack remains authoritative. Keep both PRs unmerged and both ADRs pending joint maintainer review.
+
+- [x] Retrieve live ADRs, schema and affected delivery contracts; inspect instructions/lessons and attach isolated checkout.
+- [x] Compare generation mechanisms with disposable output, restore/build/behavioral tests, deliberate failure and local HTTP observations.
+- [x] Prepare concrete catalog/output/failure policies and map coordination with CRU-29.
+- [x] Independently review the complete proposal and resolve findings.
+- [x] Run document/consistency/preservation checks and all configured quality gates.
+- [x] Publish/read back a scoped draft PR to `main` and record the full proposal in CRU-30 without acceptance.
+- [x] Observe initial published-head CI and independently assess that revision; record final follow-up revision/evidence in YouTrack and preserve joint-review holds on both ADRs/PRs.
+
+### CRU-30 review and evidence
+
+The [six-section review attachment](../docs/proposals/cru-30-api-template.md) recommends one embedded `aspnet-api` 1.0.0 asset set and bounded direct rendering in existing Core, with no new production dependency/project. It specifies stable catalog metadata, original-name-to-safe-stem transformation, a 13-file standalone API/test layout, exact SDK/central package policy under CRU-19, greeting success/boundary behavior and developer commands. A shared-contract table adopts CRU-29's grammar/manifest/path/link and output-first/manifest-last readback/cleanup/cancellation rules unchanged. Both are still proposals requiring joint review. No product source/assets, dependency pin, roadmap or other task was changed.
+
+This new section is inserted near the start while historical checklist bytes remain intact, so CRU-29's append-only checklist delta can combine without an artificial end-of-file conflict. Its proposal is referenced by pinned GitHub revision rather than copied into this branch. A final merge-tree comparison will verify integration without merging either branch or PR.
+
+| Local repository check | Observed result on source `2d90521` plus the documentation delta |
+| --- | --- |
+| `dotnet --version` | 10.0.116, matching the pin. |
+| `npm ci --ignore-scripts` | Passed, 89 packages; four inherited low advisories remain documented in the quality guide. |
+| `dotnet restore Crucible.slnx -p:Configuration=Release` | Passed all three projects. |
+| `dotnet format Crucible.slnx --verify-no-changes --no-restore` | Passed without changes. |
+| `npm run lint` | Passed Markdown/YAML/actionlint 1.7.12. |
+| `dotnet build Crucible.slnx --configuration Release --no-restore` | Passed, zero warnings/errors. |
+| `dotnet test --solution Crucible.slnx --configuration Release --no-build` | Passed 1/1, zero skipped, no fallback; assembly smoke coverage only. |
+| `node artifacts/check-cru30.cjs` | Passed six sections/catalog JSON/local links/pinned D1/UTF-8/LF/portable new content and exact original checklist preservation after removing this inserted section. |
+| `git diff --check` | Passed; repeat on final staged/published delta. |
+
+Focused experiment agent used the same source/configuration set with direct rendering and SDK custom-template generation, verified 13 byte-identical source files before explicit restore, and built/tested both with private Workleap 2.0.9 and CRU-19 pins (zero warnings/errors, 6/6 tests). Deliberately changed greeting behavior built successfully but failed the relevant test, exit 2 with 1 failed/5 passed; original source restored to format/build/test green, 6/6. Owned real API processes returned eight exact HTTP observations across both outputs: named success 200 plus missing/blank/81-unit-name 400. Both stopped in finally. Name probes `a`, `class`, `a--b` restored/Release-built both projects. The initial generated RootNamespace analyzer error was fixed in the common source without suppression. Probe log-sharing failure was fixed before the successful HTTP run. SDK first-run certificate text/isolation caveat and debug-hive limitations are stated in the proposal; no unverified global-state guarantee is made.
+
+Parent inspected source/logs and ran a separate neutral copy of the 13 hash-listed files outside the checkout: `pwsh -NoProfile -File artifacts/cru30-neutral.ps1`. Generated restore, verify-format, Release build and tests all exited 0 (zero warnings/errors, 6/6), then only the validated owned temporary directory was removed. Generated handler tests, real HTTP, neutral builds and repository smoke coverage establish different claims. Actual Crucible catalog/embedded-resource packaging, generation/registration/cancellation/cleanup failures, Linux and hosted golden-path verification remain CRU-25 through CRU-28 delivery work after acceptance.
+
+Read-only coordination research verified no CRU-29 contract change is needed: one real descriptor feeds discovery/rendering, safe stems derive from identity rather than destination, no template provenance is added to the manifest, and D1's exact registration reconciliation remains authoritative for the pair. An independent reviewer inspected live ADRs/tasks, full proposal and experiment artifacts, and personally checked Markdown, document encoding/links/JSON, representative identifiers and historical content preservation with no actionable contract findings. Final experiment/evidence additions were independently reread with no actionable findings; reviewer compared both source trees to all 13 recorded hashes, inspected neutral-run logs/cleanup and repeated document/preservation checks. Proposal SHA-256: `AAD0F29384CDB00E5F7D3AD90B4F59B64E271F5206EE005214658C54D7441763`. No remote review approval is submitted.
+
+Learning: equal generated output does not imply equal integration cost; the bounded direct path removes subprocess/hive/first-run controls while owning rendering/packaging correctness. Explicit generated build settings prevent accidental parent-policy reliance, and source naming must preserve distinct identities. Keep proposal evidence distinct from delivery acceptance. The publication checkpoint records the subsequent stages; both merges and ADR acceptances are explicitly excluded by the user's development-workcycle grant.
+
+### CRU-30 publication checkpoint
+
+On December 11, 2026, published [draft PR #14](https://github.com/alexgoodswyfft/Crucible/pull/14), proposal head `75a9c1fabff1bc44c903a050243a6dabb2d13991`, base `2d905215686cbc846f7454cf60387ed93f876a34`, repository `alexgoodswyfft/Crucible`, branch `feature/cru-30-api-template` targeting `main`. Connector readback verified open/draft/unmerged, exact head/base/title/body and the two-file scope. The integration returned 403 on create; connector and authenticated CLI searches confirmed no partial PR before the CLI created the same draft. No permission change or force push occurred.
+
+Full CRU-30 six-section proposal was recorded through YouTrack MCP and independently read back exactly; Type ADR, State Submitted and relationship counts were preserved. PR #14 links [CRU-29 PR #13](https://github.com/alexgoodswyfft/Crucible/pull/13); #13's body now reciprocally links #14 and reiterates the joint-review hold. Metadata update also required the authenticated CLI after connector 403 and unchanged-body reconciliation; connector verified the new body without any head change. CRU-29's contract/source remain unchanged. Both ADRs are Submitted and both PRs were read back open/draft/unmerged; neither acceptance nor merge was attempted.
+
+All three initial-head hosted jobs (`ci-dotnet`, `ci-lint`, `ci-report`) passed: [CI run 48869695006](https://github.com/alexgoodswyfft/Crucible/actions/runs/48869695006). Independent actual-PR assessment fetched the complete diff, filenames and discussions, matched the local commit exactly, confirmed unchanged proposal hash and no actionable findings, then reread both PR heads/states. No GitHub review approval was submitted. Job conclusions do not establish visual report inspection or required-check enforcement.
+
+`git merge-tree --write-tree origin/feature/cru-29-workspace-contract HEAD` exited 0 and produced a combined tree with no conflicts, without moving any branch/ref or merging either PR. This checks textual integration, not acceptance or product behavior. This evidence-only checklist follow-up preserves the reviewed proposal hash. Final published head/base, independent follow-up assessment, final-head hosted checks and ticket coordination evidence will be recorded in YouTrack/chat to avoid a self-referential commit. Joint maintainer review and explicit acceptance/merge outcomes remain the exact next actions.
+
+### CRU-30 joint-review correction plan
+
+Under the user's joint correction grant, qualify this proposal's checklist headings and adopt CRU-29's complete-candidate bounds check before any rendering or temporary write. Preserve the same staging/publication/readback protocol after that preflight. Update the pinned CRU-29 revision and authoritative proposal/PR descriptions after verification. No product implementation, ADR acceptance or merge is authorized.
+
+- [x] Refresh current proposal/PR state and clean ownership; record scope before implementation.
+- [x] Qualify the two checklist headings that fail MD024 only in the combined tree.
+- [x] Reconcile the candidate bounds/diagnostics/no-mutation contract with corrected CRU-29.
+- [x] Inspect combined lint and all quality-guide evidence, plus independent review.
+- [x] Prepare scoped commits and publication/evidence payloads; final remote revisions/checks/readback are recorded in the authoritative ADR/PR handoff rather than a self-referential commit.
+
+### CRU-30 correction verification and handoff
+
+Both P2 corrections are covered: this proposal adopts CRU-29's complete serialized candidate validation before rendering/temp writes, reuses checked bytes at registration and requires the same boundary/preservation fixtures. The two checklist headings now include CRU-30, preserving MD024 and historical content while allowing both proposals to combine. The pinned CRU-29 reference is refreshed to its correction commit before publication.
+
+Independent correction review found no remaining actionable findings and confirmed zero duplicate headings in the reconstructed pair. Parent's full combined quality-guide run passed `npm ci --ignore-scripts`, Release restore, verify-format, complete `npm run lint` (16 Markdown files plus YAML/actionlint 1.7.12), Release build, solution tests and `git diff --check`. Exact commands are the unchanged quality-guide baseline. SDK 10.0.116; zero build warnings/errors; smoke test 1/1, zero failed/skipped, no fallback. Four inherited documented low npm advisories remain. Final evidence/cross-reference edits receive renewed document/lint/whitespace checks.
+
+The former conflict-free merge-tree observation did not prove combined lint; this run executes it. No product catalog/generator/registration tests are claimed. Final published revisions, complete remote readback and final-head hosted checks belong in the authorized ADR/PR handoff and chat; earlier hashes/revisions above remain historical evidence. Both PRs stay unmerged and both ADRs pending explicit maintainer approval.
+
 ## Scope and expected behavior
 
 Implement `crucible-implement-ticket` with an implementation subagent, then parent personal review. The skill retrieves the assigned task/dependencies/ADRs, checks repository/scope/authorization, implements only assigned local work, requires acceptance evidence and meaningful checks, and reports limitations/learning without inferring external-write authority.
