@@ -450,3 +450,18 @@ Actual planning effect: one ignored proposal file, zero YouTrack issue/draft/com
 The dependency gate demonstrated why merged files and green CI cannot replace current task acceptance: CRU-17 was still Submitted until maintainer reconciliation. A useful dry run compares outcomes across the full backlog and surfaces unresolved public contracts before product edits. Two focused decision proposals preserve review of real trade-offs without inventing accepted architecture. Local checks, independent review, publication, CI, merge and ticket acceptance remain distinct observations.
 
 Prepared publication target: `alexgoodswyfft/Crucible`, base `main`, head `feature/cru-18-workflow-validation`, draft, title `CRU-18 Document and rehearse the contributor delivery workflow`. Only README and this execution record are intended. Scoped commit/push/draft publication, any remote review submission, merge and YouTrack writes require applicable authorization under the workflow contract. M0 acceptance cannot yet be claimed: actual publication/PR review/hosted CI/authorized merge and authoritative ticket evidence are outstanding, and required-check enforcement remains unverified. Do not start M1 from this planning result.
+
+### CRU-18 publication and hosted verification checkpoint
+
+On December 11, the user authorized committing/pushing the two reviewed files and opening the scoped draft. Published [PR #12](https://github.com/alexgoodswyfft/Crucible/pull/12) from `b3c773d769abbaffd0a050d78092734c03605ef7` to `main` at `a30a593`. The GitHub integration rejected creation with 403; connector and maintainer CLI searches both confirmed no partial PR before the existing authenticated CLI created the same authorized draft. Independent connector readback verified repository, head/base, draft, title/body and exactly README plus this execution record. The local lesson recording the user's MCP preference was preserved outside the authorized publication.
+
+- [x] Publish the scoped draft and verify its actual identity/content.
+- [x] Independently assess the published two-file revision and preserve unrelated local work.
+- [x] Observe successful `ci-dotnet`, `ci-lint` and `ci-report` on the initial published head: [CI run 48807735011](https://github.com/alexgoodswyfft/Crucible/actions/runs/48807735011).
+- [ ] Refresh current ticket/dependencies through the requested YouTrack MCP.
+- [ ] Verify final head/base/checks/review conditions, then obtain and perform a separately authorized merge.
+- [ ] Record approved final ticket evidence/acceptance and confirm M0 before M1 implementation.
+
+Independent actual-PR assessment retrieved the complete published delta/discussions and confirmed it matches the reviewed candidate. No actionable finding; build/report logs show zero warnings/errors, 1/1 tests, TRX upload and Markdown summary generation. Visual Summary rendering was not inspected. The read-only report is retained locally at `artifacts/cru18-published-review.md`; no GitHub review was submitted. The local M1 dry run attempted no future-backlog writes.
+
+The resumed session's YouTrack MCP initialization failed and tools remained absent even after the local service was reachable. The user requested MCP preference; browser fallback stopped. No ticket refresh/write is claimed and no alternate ticket API or browser mutation was used. Merge, ticket acceptance and M0 completion remain pending. This evidence-only follow-up changes only the execution record; final head, narrow follow-up review and hosted checks belong in the chat/authorized ticket evidence to avoid a self-referential commit.
