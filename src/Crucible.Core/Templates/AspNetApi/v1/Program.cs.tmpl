@@ -1,0 +1,6 @@
+using Crucible.Generated.{{ServiceStem}};
+
+var builder = WebApplication.CreateBuilder(args);
+var app = builder.Build();
+app.MapGet("/greet", Greeting.Create);
+app.Run();

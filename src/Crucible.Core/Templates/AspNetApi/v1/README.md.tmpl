@@ -1,0 +1,20 @@
+# {{ServiceName}}
+
+This service was generated from the `aspnet-api` template, version `1.0.0`. The solution contains an ASP.NET Core API in `src/{{ServiceStem}}.Api` and xUnit v3 tests in `tests/{{ServiceStem}}.Api.Tests`.
+
+Install .NET SDK 10.0.116. Restore uses NuGet.org and requires network access or a populated package cache. The solution pins Workleap 2.0.9, xUnit `xunit.v3.mtp-v2` 4.0.0 and Microsoft.Testing.Platform 2.4.0.
+
+From this service directory, run:
+
+```sh
+dotnet --version
+dotnet restore {{ServiceStem}}.slnx -p:Configuration=Release
+dotnet format {{ServiceStem}}.slnx --verify-no-changes --no-restore
+dotnet build {{ServiceStem}}.slnx --configuration Release --no-restore
+dotnet test --solution {{ServiceStem}}.slnx --configuration Release --no-build --minimum-expected-tests 6
+dotnet run --project src/{{ServiceStem}}.Api --configuration Release --no-build -- --urls http://127.0.0.1:5080
+```
+
+`GET http://127.0.0.1:5080/greet?name=Ada` returns HTTP 200 with `{"message":"Hello, Ada!"}`. `GET http://127.0.0.1:5080/greet` returns HTTP 400 with `{"error":"name must contain 1-80 characters"}`. Empty or whitespace-only names and names longer than 80 UTF-16 code units also return HTTP 400.
+
+Choose another available loopback port if 5080 is occupied. Press Ctrl+C to stop the API.

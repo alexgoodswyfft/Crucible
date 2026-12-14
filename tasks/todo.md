@@ -1,5 +1,24 @@
 # CRU-14: Ticket implementation skill
 
+## CRU-25 template discovery delivery
+
+Source: `4a80e3ff4454974743db9f8b5444f20bab2f63b4`. CRU-18 is Fixed. The accepted CRU-29 and CRU-30 contracts are on main. CRU-25 can proceed independently of the CRU-21 workspace track.
+
+- [x] Bundle `aspnet-api` 1.0.0 and its 13 concrete source/configuration assets in Core. Prove exact-ID lookup and resource readback from the built assembly outside the source checkout.
+- [x] Implement only the `template list` command and the parser wiring it needs with the approved CLI-only System.CommandLine 3.0.1 pin. Keep that wiring ready for coordination with CRU-23.
+- [x] Test exact LF/tab-delimited catalog output, help and grammar failures using the built CLI in an empty temporary directory. Verify no workspace changes. Keep rendering, registration and generated execution in their assigned tickets.
+- [x] Run the full quality baseline, prepare the reviewed diff and draft payload targeting `main`.
+
+### CRU-25 review and verification
+
+- Catalog discovery returns the D2 two-line fixture with literal tabs, LF, exit 0 and empty stderr. Process tests run from an empty temporary directory and confirm it remains empty after each invocation.
+- Group and leaf help, the `-h` alias and help precedence return 0 on stdout. Missing or unknown subcommands, surplus arguments, invalid options and bracket directives return 2 with usage on stderr.
+- Exact-ID lookup returns the listed descriptor. All 13 entries open as strict UTF-8/LF resources from the compiled Core assembly. The solution links both projects, and bundled source includes the greeting route and its handler tests. The test runner and copied CLI also passed from a neutral temporary directory.
+- The SDK's culture inference initially treated `.cs.tmpl` as Czech resources. Marking the embedded assets culture-neutral made them available in the primary assembly. The catalog requires only static assembly data. Revisit discovery when another source or template family has an approved use case.
+- Windows SDK 10.0.116 checks passed: `npm ci --ignore-scripts`; `dotnet restore Crucible.slnx -p:Configuration=Release`; `dotnet format Crucible.slnx --verify-no-changes --no-restore`; `npm run lint`; `dotnet build Crucible.slnx --configuration Release --no-restore`; `dotnet test --solution Crucible.slnx --configuration Release --no-build`; and `git diff --check`. Release had zero warnings or errors. Tests passed 13/13 with zero skips. npm reported four documented low-severity tool advisories.
+- Independent review found that bracket directive rejection lacked a usage line. The directive guard now prints root usage to stderr at exit 2, covered by a process regression test.
+- CRU-23 owns the broader root parser contract. Reconcile its root registration and identical System.CommandLine pin when integrating. CRU-26 owns rendering/registration, followed by generated behavioral proof in CRU-27 and HTTP/hosted proof in CRU-28.
+
 ## CRU-30: Built-in API template and generation proposal
 
 ### CRU-30 scope and plan

@@ -7,5 +7,17 @@
     <PackageReference Include="xunit.v3.mtp-v2" />
     <PackageReference Include="Microsoft.Testing.Platform" />
     <ProjectReference Include="../../src/Crucible.Core/Crucible.Core.csproj" />
+    <ProjectReference Include="../../src/Crucible.Cli/Crucible.Cli.csproj" ReferenceOutputAssembly="false" OutputItemType="CrucibleCli" />
   </ItemGroup>
+  <Target Name="CopyCliForProcessTests" AfterTargets="CopyFilesToOutputDirectory">
+    <PropertyGroup>
+      <CrucibleCliDirectory>@(CrucibleCli->'%(RootDir)%(Directory)')</CrucibleCliDirectory>
+    </PropertyGroup>
+    <ItemGroup Condition="'$(CrucibleCliDirectory)' != ''">
+      <CrucibleCliFiles Include="$(CrucibleCliDirectory)*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(CrucibleCliFiles)" DestinationFolder="$(OutDir)crucible-cli" SkipUnchangedFiles="true">
+      <Output TaskParameter="CopiedFiles" ItemName="FileWrites" />
+    </Copy>
+  </Target>
 </Project>
