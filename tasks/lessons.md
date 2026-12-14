@@ -17,3 +17,11 @@ Evaluate established reporting actions before adding custom parsing or rendering
 ## Mutable delivery status
 
 Record PR state as a dated observation tied to the read-back revision; preserve original creation evidence as history. Re-read draft/open/merged state before handoff and avoid undated claims such as "PR remains draft", which can become false after a maintainer changes the PR state.
+
+## Reader and writer bounds
+
+Check the complete serialized candidate against reader limits before mutation. Normalization, escaping, whitespace and appended data can make a valid input produce unreadable output. Include exact-limit, over-limit, normalization-expansion and append-expansion cases in the delivery verification contract.
+
+## Combined change verification
+
+Verify cooperating PRs together using the real configured checks. A conflict-free merge tree and green individual CI do not prove their combination passes lint or preserves shared contracts. Confirm that file discovery scans the expected files; a zero-file lint run is not evidence for those files.
