@@ -1,0 +1,19 @@
+using Microsoft.AspNetCore.Http.HttpResults;
+
+namespace Crucible.Generated.{{ServiceStem}};
+
+public static class Greeting
+{
+    public static Results<Ok<GreetingResponse>, BadRequest<ErrorResponse>> Create(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name) || name.Length > 80)
+        {
+            return TypedResults.BadRequest(new ErrorResponse("name must contain 1-80 characters"));
+        }
+
+        return TypedResults.Ok(new GreetingResponse($"Hello, {name}!"));
+    }
+}
+
+public sealed record GreetingResponse(string Message);
+public sealed record ErrorResponse(string Error);

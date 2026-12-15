@@ -3,6 +3,7 @@
     <OutputType>Exe</OutputType>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="System.CommandLine" PrivateAssets="all" />
     <ProjectReference Include="../Crucible.Core/Crucible.Core.csproj" />
   </ItemGroup>
 </Project>

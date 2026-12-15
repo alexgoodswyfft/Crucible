@@ -1,0 +1,38 @@
+using Microsoft.AspNetCore.Http.HttpResults;
+using Xunit;
+
+namespace Crucible.Generated.{{ServiceStem}}.Tests;
+
+public sealed class GreetingTests
+{
+    [Fact]
+    public void GreetsNamedCaller()
+    {
+        var result = Assert.IsType<Ok<GreetingResponse>>(Greeting.Create("Ada").Result);
+        Assert.Equal(200, result.StatusCode);
+        Assert.Equal("Hello, Ada!", result.Value!.Message);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData(" ")]
+    public void RejectsMissingOrBlankName(string? name)
+    {
+        var result = Assert.IsType<BadRequest<ErrorResponse>>(Greeting.Create(name).Result);
+        Assert.Equal(400, result.StatusCode);
+        Assert.Equal("name must contain 1-80 characters", result.Value!.Error);
+    }
+
+    [Fact]
+    public void AcceptsMaximumLengthName()
+    {
+        Assert.IsType<Ok<GreetingResponse>>(Greeting.Create(new string('a', 80)).Result);
+    }
+
+    [Fact]
+    public void RejectsOverlongName()
+    {
+        Assert.IsType<BadRequest<ErrorResponse>>(Greeting.Create(new string('a', 81)).Result);
+    }
+}

@@ -2,7 +2,7 @@
 
 Crucible is a local-first internal developer platform in early development. It aims to give developers one CLI to scaffold services, provision the infrastructure they need, and manage their lifecycle. The first planned workflow takes an ASP.NET Core API from scaffolding to deployment and teardown on local Docker.
 
-The current repository contains the .NET solution, a placeholder CLI and a test foundation.
+The current repository contains the .NET solution, a CLI with built-in template discovery, and Core and CLI process tests.
 
 ## Project direction
 
@@ -26,7 +26,7 @@ dotnet build Crucible.slnx --no-restore
 dotnet test --solution Crucible.slnx --no-build
 ```
 
-The solution test command runs the xUnit v3 smoke test through Microsoft.Testing.Platform. The smoke test verifies that the Core assembly loads.
+The solution test command runs the xUnit v3 tests through Microsoft.Testing.Platform.
 
 If the environment blocks the solution runner's inter-process communication, run the test assembly directly after building.
 
@@ -34,7 +34,7 @@ If the environment blocks the solution runner's inter-process communication, run
 dotnet tests/Crucible.Core.Tests/bin/Debug/net10.0/Crucible.Core.Tests.dll
 ```
 
-Run the placeholder CLI with `dotnet run --project src/Crucible.Cli`.
+List built-in templates with `dotnet run --project src/Crucible.Cli -- template list`. Use `template list --help` for command help. Catalog discovery also works from a directory without a Crucible workspace.
 
 ## Quality checks
 
@@ -55,9 +55,9 @@ The [workflow contract](docs/agent-workflows.md#authority-and-approval) defines 
 
 | Project | Responsibility |
 | --- | --- |
-| `src/Crucible.Cli` | CLI entry point and future presentation layer |
-| `src/Crucible.Core` | Future application orchestration, independent of CLI UI and infrastructure providers |
-| `tests/Crucible.Core.Tests` | Unit tests and initial bootstrap smoke test |
+| `src/Crucible.Cli` | CLI entry point and presentation |
+| `src/Crucible.Core` | Built-in template catalog and application logic independent of CLI UI and infrastructure providers |
+| `tests/Crucible.Core.Tests` | Core tests and CLI process tests |
 
 The CLI references Core so future interfaces can reuse application logic. Add infrastructure and template projects when their first working vertical slice requires them.
 
