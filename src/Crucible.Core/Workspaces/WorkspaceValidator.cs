@@ -8,18 +8,26 @@ public static class WorkspaceValidator
     {
         cancellationToken.ThrowIfCancellationRequested();
         var workspace = WorkspaceDirectory.Resolve(directory, invocationDirectory);
-        var input = WorkspaceManifestFile.Read(workspace);
-        using var document = WorkspaceManifestJson.Parse(input);
-        var services = ReadServices(document.RootElement);
+        var services = ReadServices(WorkspaceManifestFile.Read(workspace));
         var declaredPaths = new ServicePath.Declarations();
         var paths = ValidateDeclarations(workspace, services, declaredPaths);
+        VerifyDirectories(workspace, paths, declaredPaths, cancellationToken);
+        return (workspace, services.Length);
+    }
+
+    internal static void VerifyDirectories(string workspace, ReadOnlySpan<ServicePath> paths, ServicePath.Declarations declaredPaths, CancellationToken cancellationToken)
+    {
         for (var index = 0; index < paths.Length; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             declaredPaths.VerifyDirectory(paths[index], workspace, ServiceField(index, "path"));
         }
+    }
 
-        return (workspace, services.Length);
+    internal static Service[] ReadServices(ReadOnlyMemory<byte> input)
+    {
+        using var document = WorkspaceManifestJson.Parse(input);
+        return ReadServices(document.RootElement);
     }
 
     private static Service[] ReadServices(JsonElement root)
@@ -106,7 +114,7 @@ public static class WorkspaceValidator
         }
     }
 
-    private static ServicePath[] ValidateDeclarations(string workspace, Service[] services, ServicePath.Declarations declaredPaths)
+    internal static ServicePath[] ValidateDeclarations(string workspace, Service[] services, ServicePath.Declarations declaredPaths)
     {
         var names = new HashSet<string>(StringComparer.Ordinal);
         var paths = new ServicePath[services.Length];
@@ -135,7 +143,7 @@ public static class WorkspaceValidator
         return paths;
     }
 
-    private static string ServiceField(int index, string? field = null)
+    internal static string ServiceField(int index, string? field = null)
     {
         var entry = FormattableString.Invariant($"$.services[{index}]");
         return field is null ? entry : $"{entry}.{field}";
@@ -146,5 +154,5 @@ public static class WorkspaceValidator
         return new WorkspaceException("CRU-SCHEMA", WorkspaceDirectory.ManifestLocation(field), reason, action);
     }
 
-    private sealed record Service(string Name, string Path);
+    internal sealed record Service(string Name, string Path);
 }

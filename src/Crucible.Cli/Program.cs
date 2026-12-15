@@ -16,6 +16,7 @@ root.Directives.Clear();
 root.Subcommands.Add(InitCommand.Create(args));
 root.Subcommands.Add(ValidateCommand.Create());
 root.Subcommands.Add(TemplateCommands.Create());
+root.Subcommands.Add(ServiceCommands.Create(args));
 
 if (args.Length > 0 && args[0].StartsWith('[') && args[0].EndsWith(']'))
 {
