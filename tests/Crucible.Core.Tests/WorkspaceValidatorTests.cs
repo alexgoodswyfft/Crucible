@@ -198,6 +198,20 @@ public sealed class WorkspaceValidatorTests : IDisposable
         this.AssertInvalid(SingleService("catalog", "services/catalog"), code, "crucible.json $.services[0].path");
     }
 
+    [Fact]
+    public void ChecksSharedParentEntriesInManifestOrder()
+    {
+        _ = this._workspace.CreateSubdirectory("services/b");
+        _ = this._workspace.CreateSubdirectory("services/A");
+        var input = JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            schemaVersion = 1,
+            services = new[] { Service("b", "services/b"), Service("a", "services/a"), Service("c", "services/c") }
+        });
+
+        this.AssertInvalid(input, "CRU-PATH", "crucible.json $.services[1].path");
+    }
+
     public void Dispose()
     {
         this._workspace.Delete(recursive: true);

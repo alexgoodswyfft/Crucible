@@ -11,11 +11,12 @@ public static class WorkspaceValidator
         var input = WorkspaceManifestFile.Read(workspace);
         using var document = WorkspaceManifestJson.Parse(input);
         var services = ReadServices(document.RootElement);
-        var paths = ValidateDeclarations(workspace, services);
+        var declaredPaths = new ServicePath.Declarations();
+        var paths = ValidateDeclarations(workspace, services, declaredPaths);
         for (var index = 0; index < paths.Length; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            paths[index].VerifyDirectory(workspace, ServiceField(index, "path"));
+            declaredPaths.VerifyDirectory(paths[index], workspace, ServiceField(index, "path"));
         }
 
         return (workspace, services.Length);
@@ -105,10 +106,9 @@ public static class WorkspaceValidator
         }
     }
 
-    private static ServicePath[] ValidateDeclarations(string workspace, Service[] services)
+    private static ServicePath[] ValidateDeclarations(string workspace, Service[] services, ServicePath.Declarations declaredPaths)
     {
         var names = new HashSet<string>(StringComparer.Ordinal);
-        var declaredPaths = new ServicePath.Declarations();
         var paths = new ServicePath[services.Length];
         for (var index = 0; index < services.Length; index++)
         {
