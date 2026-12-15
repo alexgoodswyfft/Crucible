@@ -5,7 +5,7 @@ namespace Crucible.Cli;
 
 internal static class ServiceCommands
 {
-    public static Command Create(string[] args)
+    public static (Command Service, Command Create) Create(string[] args)
     {
         var name = new Argument<string>("name")
         {
@@ -49,7 +49,7 @@ internal static class ServiceCommands
 
         var service = new Command("service", "Use service create <name> to create and register a service.");
         service.Subcommands.Add(create);
-        return service;
+        return (service, create);
     }
 
     private static Option<string> Option(string name, string helpName, string description)

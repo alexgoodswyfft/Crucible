@@ -92,6 +92,19 @@ public sealed class ServiceCommandTests : IDisposable
     }
 
     [Theory]
+    [InlineData("--help", 0)]
+    [InlineData("catalog-api", 2)]
+    public async Task CreationUsageShowsTheRequiredTemplateOption(string argument, int exitCode)
+    {
+        var result = await CliProcess.RunAsync(this._invocation, "service", "create", argument);
+
+        Assert.Equal(exitCode, result.ExitCode);
+        var output = exitCode == 0 ? result.Stdout : result.Stderr;
+        var synopsis = $"Usage:{Environment.NewLine}  crucible service create <name> --template <id> [options]{Environment.NewLine}";
+        Assert.Contains(synopsis, output, StringComparison.Ordinal);
+    }
+
+    [Theory]
     [InlineData("service")]
     [InlineData("service Create")]
     [InlineData("service create")]

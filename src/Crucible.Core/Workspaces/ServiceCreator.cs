@@ -36,6 +36,14 @@ public static class ServiceCreator
         var candidatePaths = WorkspaceValidator.ValidateDeclarations(workspace, WorkspaceValidator.ReadServices(candidate), freshDeclarations);
         var assets = TemplateRenderer.Render(template, name, operations.OpenAsset, cancellationToken);
 
+        // Publishing can lengthen the paths that were writable under the staging directory.
+        var location = WorkspaceDirectory.ManifestLocation(field);
+        foreach (var asset in assets)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            ServicePath.VerifyAbsent(Path.Combine(destination, asset.Path), location);
+        }
+
         var artifacts = new ServiceCreationArtifacts(workspace, operations);
         var manifest = Path.Combine(workspace, WorkspaceDirectory.ManifestName);
         try

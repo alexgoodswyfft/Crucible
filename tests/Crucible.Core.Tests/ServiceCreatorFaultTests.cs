@@ -1,3 +1,4 @@
+using System.Text;
 using Crucible.Core.Workspaces;
 using Xunit;
 
@@ -339,6 +340,43 @@ public sealed class ServiceCreatorFaultTests : IDisposable
         var error = Assert.Throws<WorkspaceException>(() => ServiceCreator.Create(
             "new-api", "aspnet-api", path, null, this._workspace.FullName, TestContext.Current.CancellationToken));
         Assert.Equal("CRU-PATH", error.Code);
+        Assert.Equal(entries, this.Entries());
+        this.AssertOriginalBytes();
+    }
+
+    [Fact]
+    public void RejectsAProjectPathThatFitsInStagingButExceedsThePublishedLimit()
+    {
+        Assert.SkipUnless(OperatingSystem.IsLinux(), "This fixture uses the Linux filesystem path limit.");
+
+        const string project = "tests/Service_catalog_api.Api.Tests/Service_catalog_api.Api.Tests.csproj";
+        // The 42-character staging leaf makes the same project path 21 bytes shorter.
+        const int finalProjectBytes = 4_112;
+        var destinationName = new string('b', 63);
+        var parentBytes = finalProjectBytes - Encoding.UTF8.GetByteCount(this._workspace.FullName) - destinationName.Length - project.Length - 3;
+        var components = new List<string>();
+        while (parentBytes > 63)
+        {
+            components.Add(new string('a', 62));
+            parentBytes -= 63;
+        }
+
+        components.Add(new string('a', parentBytes));
+        var parent = string.Join('/', components);
+        var directory = this._workspace.CreateSubdirectory(parent);
+        var entries = this.Entries();
+        var path = $"{parent}/{destinationName}";
+        var operations = new ServiceCreationOperations
+        {
+            Write = (_, _) => Assert.Fail("A generated file path should be rejected before staging.")
+        };
+
+        var error = Assert.Throws<WorkspaceException>(() => ServiceCreator.Create(
+            "catalog-api", "aspnet-api", path, null, this._workspace.FullName, operations, TestContext.Current.CancellationToken));
+
+        Assert.Equal("CRU-PATH", error.Code);
+        Assert.Equal("crucible.json $.services[1].path", error.Location);
+        Assert.Empty(directory.EnumerateFileSystemInfos());
         Assert.Equal(entries, this.Entries());
         this.AssertOriginalBytes();
     }

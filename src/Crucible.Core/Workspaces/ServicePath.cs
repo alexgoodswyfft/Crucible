@@ -57,6 +57,35 @@ internal sealed class ServicePath
         return char.IsAsciiLetterLower(value) || char.IsAsciiDigit(value);
     }
 
+    internal static void VerifyAbsent(string destination, string location)
+    {
+        FileAttributes attributes;
+        try
+        {
+            attributes = File.GetAttributes(destination);
+        }
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+        {
+            return;
+        }
+        catch (PathTooLongException)
+        {
+            throw new WorkspaceException("CRU-PATH", location, "service path cannot be resolved", "choose a shorter valid path within the workspace.");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            throw new WorkspaceException("CRU-IO", location, "cannot inspect the destination path", "check directory access.");
+        }
+
+        WorkspaceDirectory.RejectLink(destination, attributes, location);
+        throw Occupied(destination);
+    }
+
+    private static WorkspaceException Occupied(string destination)
+    {
+        return new WorkspaceException("CRU-CONFLICT", destination, "service destination is occupied", "choose an unused service path.");
+    }
+
     internal static bool IsDeviceName(string value)
     {
         return value is "con" or "prn" or "aux" or "nul"
@@ -170,31 +199,6 @@ internal sealed class ServicePath
                 directory = Path.Combine(directory, components[index]);
                 yield return directory;
             }
-        }
-
-        private static void VerifyAbsent(string destination, string location)
-        {
-            FileAttributes attributes;
-            try
-            {
-                attributes = File.GetAttributes(destination);
-            }
-            catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
-            {
-                return;
-            }
-            catch (PathTooLongException)
-            {
-                throw new WorkspaceException("CRU-PATH", location, "service path cannot be resolved", "choose a shorter valid path within the workspace.");
-            }
-
-            WorkspaceDirectory.RejectLink(destination, attributes, location);
-            throw Occupied(destination);
-        }
-
-        private static WorkspaceException Occupied(string destination)
-        {
-            return new WorkspaceException("CRU-CONFLICT", destination, "service destination is occupied", "choose an unused service path.");
         }
 
         private sealed class PathComponent(string name)

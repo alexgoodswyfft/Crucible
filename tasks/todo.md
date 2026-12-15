@@ -32,6 +32,11 @@ Keep the output-first, manifest-last order while the local single-writer contrac
 
 Local source and verification are ready for publication review. The proposed draft is **CRU-26 Create and register API services**, with base `main` and head `feature/cru-26-service-create`. Draft publication, hosted CI, merge and the YouTrack evidence and acceptance actions remain pending. CRU-27 and CRU-28 require accepted CRU-26.
 
+### CRU-26 PR review corrections
+
+- The original head could publish a Linux service whose staging paths were usable but whose final project paths were too long. The manifest validated even though MSBuild could not load the projects. Creation now checks every rendered final path before staging. A Linux regression verifies an actionable `CRU-PATH` and preservation of the original workspace.
+- Service creation help and parse errors now show `--template <id>` in the usage line, matching CRU-29. Process regressions exercise the approved output and exit behavior.
+
 ## CRU-24 read-only workspace validation
 
 Source `b17b2cbf7dfa9ebb9791cf90fbc5e5af884737ee`. YouTrack confirms CRU-23 is Fixed and CRU-29 is accepted. The accepted D1 contract supplies all behavior. CRU-24 has no children and adds no backlog.
