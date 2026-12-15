@@ -2,8 +2,6 @@ namespace Crucible.Core.Workspaces;
 
 public static class WorkspaceInitializer
 {
-    internal const string ManifestName = "crucible.json";
-
     public static string Initialize(string? directory, string invocationDirectory, CancellationToken cancellationToken = default)
     {
         return Initialize(directory, invocationDirectory, stream => stream.Write("{\n  \"schemaVersion\": 1,\n  \"services\": []\n}\n"u8), cancellationToken);
@@ -13,7 +11,7 @@ public static class WorkspaceInitializer
     {
         cancellationToken.ThrowIfCancellationRequested();
         var workspace = WorkspaceDirectory.Resolve(directory, invocationDirectory);
-        var manifest = Path.Combine(workspace, ManifestName);
+        var manifest = Path.Combine(workspace, WorkspaceDirectory.ManifestName);
 
         RejectExistingManifest(workspace, manifest);
         if (HasEntries(workspace))

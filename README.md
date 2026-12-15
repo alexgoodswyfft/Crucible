@@ -2,7 +2,7 @@
 
 Crucible is a local-first internal developer platform in early development. It aims to give developers one CLI to scaffold services, provision the infrastructure they need, and manage their lifecycle. The first planned workflow takes an ASP.NET Core API from scaffolding to deployment and teardown on local Docker.
 
-The current repository contains the .NET solution, a CLI with workspace initialization and built-in template discovery, and Core and CLI process tests.
+The current repository contains the .NET solution, a CLI with workspace initialization, manifest validation and built-in template discovery, and Core and CLI process tests.
 
 ## Project direction
 
@@ -42,6 +42,11 @@ dotnet run --project src/Crucible.Cli -- init ./demo
 ```
 
 This creates only `demo/crucible.json`. Running `init` again reports a conflict and preserves the existing manifest.
+
+Validate a workspace with
+`dotnet run --project src/Crucible.Cli -- validate --workspace ./demo`. Omit
+`--workspace` to validate the current directory. Validation reports the service
+count or the first diagnostic and leaves the workspace unchanged.
 
 List built-in templates with `dotnet run --project src/Crucible.Cli -- template list`. Use `template list --help` for command help. Catalog discovery also works from a directory without a Crucible workspace.
 

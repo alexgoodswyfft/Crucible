@@ -2,6 +2,13 @@ namespace Crucible.Core.Workspaces;
 
 internal static class WorkspaceDirectory
 {
+    internal const string ManifestName = "crucible.json";
+
+    public static string ManifestLocation(string field)
+    {
+        return $"{ManifestName} {field}";
+    }
+
     public static string Resolve(string? directory, string invocationDirectory)
     {
         string path;
@@ -36,11 +43,11 @@ internal static class WorkspaceDirectory
         return path;
     }
 
-    public static void RejectLink(string path, FileAttributes attributes)
+    public static void RejectLink(string path, FileAttributes attributes, string? location = null)
     {
         if ((attributes & FileAttributes.ReparsePoint) != 0)
         {
-            throw new WorkspaceException("CRU-PATH", path, "symbolic links and reparse points are unsupported", "choose an ordinary path.");
+            throw new WorkspaceException("CRU-PATH", location ?? path, "symbolic links and reparse points are unsupported", "choose an ordinary path.");
         }
     }
 
