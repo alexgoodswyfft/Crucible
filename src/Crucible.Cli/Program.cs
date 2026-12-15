@@ -14,6 +14,7 @@ root.Options.Add(new VersionOption("--version"));
 root.Directives.Clear();
 
 root.Subcommands.Add(InitCommand.Create(args));
+root.Subcommands.Add(ValidateCommand.Create());
 root.Subcommands.Add(TemplateCommands.Create());
 
 if (args.Length > 0 && args[0].StartsWith('[') && args[0].EndsWith(']'))

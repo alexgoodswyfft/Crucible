@@ -1,5 +1,27 @@
 # CRU-14: Ticket implementation skill
 
+## CRU-24 read-only workspace validation
+
+Source `b17b2cbf7dfa9ebb9791cf90fbc5e5af884737ee`. YouTrack confirms CRU-23 is Fixed and CRU-29 is accepted. The accepted D1 contract supplies all behavior. CRU-24 has no children and adds no backlog.
+
+- [x] Add a read-only Core validator for the selected workspace. Reuse workspace root and link inspection. Bound the manifest read at the inclusive 1 MiB limit, validate strict UTF-8/JSON at depth 32, then classify version, schema, identities, path declarations and existing directories in D1 order.
+- [x] Wire `validate [--workspace <directory>]` through the existing root parser and diagnostic handling. Use the selected absolute directory, invariant service count and the approved stdout/stderr and exit behavior.
+- [x] Verify approved fixtures and file preservation, grammar and selection, syntax/compatibility/schema/semantic precedence, byte and depth bounds, component containment/overlap, missing and inaccessible inputs, exact casing, and links on Windows and Linux with Core and actual CLI runs.
+- [x] Close the Linux special-file gap found during review. Open the manifest without waiting for a pipe writer, reject non-seekable inputs as CRU-IO, and verify the real Linux CLI returns promptly with the pipe and directory contents preserved. Confirm one-based text columns for malformed and duplicate JSON after multibyte characters.
+- [x] Run the complete local quality baseline, review the exact proposed revision independently, and retain exact check results and remaining limits.
+- [ ] Publish the scoped draft against `main` when authorized, verify hosted CI for the reviewed head, and obtain any outstanding merge and YouTrack acceptance authorization.
+
+Service generation, manifest writing/migration, provisioning and additional schema fields remain outside this task. Revisit strict schema compatibility when a reviewed M1 successor actually needs a field or migration.
+
+### CRU-24 review and verification
+
+- Core and actual CLI tests accept the empty and one-API fixtures and preserve the original manifest bytes. Explicit workspace selection works with relative, absolute, spaced, option-shaped and Unicode paths. Validation reports the absolute path and service count. The base returned usage exit 2 for `validate`; this change returns 0 for the same valid fixture and leaves its SHA-256 unchanged.
+- Tests distinguish syntax, version, schema, identity, path and I/O errors. They verify phase precedence, decoded duplicate keys, Unicode columns, strict UTF-8 and an optional BOM, the inclusive byte limit and maximum depth. Failures preserve bytes and directory inventory. Missing inputs stay missing.
+- Component tests cover exact casing, non-overlapping prefixes, equal and nested paths, traversal, missing directories and ordinary files in place of directories. Linux tests exercise links including dangling and unregistered entries. Windows process probes exercised workspace, ancestor, manifest, service-parent and dangling service-leaf junctions. The Windows locking test and a Linux non-root permission-denial probe verified unreadable files.
+- Independent review reproduced a Linux named-pipe hang and inaccurate columns after multibyte JSON characters. The fixes open Linux manifests without waiting for a pipe writer and report one-based character columns. Review reproduced prompt FIFO rejection and verified that the FIFO remained in place. Automated regressions cover these findings, and re-review found no actionable issues.
+- SDK 10.0.116. `npm ci --ignore-scripts`, `dotnet restore Crucible.slnx -p:Configuration=Release`, `dotnet format Crucible.slnx --verify-no-changes --no-restore`, `npm run lint`, `dotnet build Crucible.slnx --configuration Release --no-restore`, `dotnet test --solution Crucible.slnx --configuration Release --no-build` and `git diff --check` passed. Windows passed 134 tests with 12 Linux or Unix skips. Isolated Linux Release build/tests passed with 145 tests and one Windows sharing skip. Both Release builds had zero warnings and errors. npm reported four documented low-severity tooling advisories.
+- Strict schema-1 fields expose typos immediately. Even an optional field requires a compatibility decision. Revisit migration once a reviewed schema revision needs to read or convert existing workspaces. The accepted contract is CRU-29. Workspaces on platforms beyond Windows and Linux have no delivery verification here.
+
 ## CRU-23 safe workspace initialization
 
 Source `4e8760b411ebe05f1ba083714c7e2f14dfabaefc`. YouTrack confirms CRU-18 complete and CRU-29 accepted. Use the root parser and exact CLI-only System.CommandLine pin already on main.
