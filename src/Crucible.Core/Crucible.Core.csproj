@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <InternalsVisibleTo Include="Crucible.Core.Tests" />
     <EmbeddedResource Include="Templates/AspNetApi/v1/*.tmpl" WithCulture="false" LogicalName="Crucible.Core.Templates.AspNetApi.v1.%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

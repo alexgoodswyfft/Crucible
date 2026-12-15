@@ -1,5 +1,28 @@
 # CRU-14: Ticket implementation skill
 
+## CRU-23 safe workspace initialization
+
+Source `4e8760b411ebe05f1ba083714c7e2f14dfabaefc`. YouTrack confirms CRU-18 complete and CRU-29 accepted. Use the root parser and exact CLI-only System.CommandLine pin already on main.
+
+- [x] Wire `crucible init [<directory>]` into the existing parser. Cover implicit cwd, a quoted relative path, absolute path, end-of-options, help/version and grammar output/exit behavior through real CLI processes.
+- [x] In Core, resolve the workspace with platform path semantics and inspect each ancestor before accessing its descendants. Reject non-directories, missing paths, links/reparse points and occupied targets. Write only exact schema-1 empty manifest bytes with create-new semantics. If writing fails after ownership, delete only that new file or report retention.
+- [x] Add Core and actual CLI coverage for exact bytes and file inventory, repeat/conflict, missing/file/invalid targets, links including ancestors, and an injected partial-write failure. Observe Linux and Windows where available and document any permission limits.
+- [x] Run the full local quality baseline.
+- [x] Independently review the scoped diff.
+- [ ] Verify the draft PR against main and observe hosted CI.
+
+Manifest reading/validation, service generation, layout changes and concurrency or crash recovery are outside CRU-23.
+
+### CRU-23 review and verification
+
+- CLI tests proved the exact empty manifest bytes, the single-file output inventory, default and explicit workspace selection, and success output. A second initialization returned `CRU-CONFLICT` with identical saved bytes.
+- Missing and non-directory targets returned `CRU-IO`. The empty path returned `CRU-PATH`. Existing hidden and ordinary fixture files retained their original bytes. Help, version, `--`, disabled response-file expansion, case, unknown options and excess arguments were exercised against the pinned parser. The init argument validator rejects option-shaped operands before `--`, which the library otherwise binds as string arguments.
+- Core tests injected I/O failure after opening and writing to the new file. The owned incomplete manifest was removed and the unrelated sentinel survived. Observed pre-completion cancellation also rolled back the owned file. Create-new semantics prevent overwriting an existing manifest. This is ordinary failure cleanup for a trusted single-writer workspace.
+- A separate Windows run of the built CLI rejected a junction target, junction ancestor, dangling junction and manifest junction with `CRU-PATH` and preserved the link targets. A non-inherited ACL denying file creation produced `CRU-IO`, leaving the directory empty. The probe restored the ACL and removed its owned fixture.
+- SDK 10.0.116 on Windows. `npm ci --ignore-scripts`, `dotnet restore Crucible.slnx -p:Configuration=Release`, `dotnet format Crucible.slnx --verify-no-changes --no-restore`, `npm run lint`, `dotnet build Crucible.slnx --configuration Release --no-restore`, `dotnet test --solution Crucible.slnx --configuration Release --no-build` and `git diff --check` passed. Release reported zero warnings/errors. Tests passed 39, with four Unix symlink cases skipped locally. npm reported four documented low-severity tooling advisories.
+- Independent review found no actionable issues and reproduced the full local quality baseline in an isolated snapshot.
+- Revisit the one-file layout if an approved schema migration, additional workspace state or a supported linked-workspace use case needs it. Manifest validation is CRU-24.
+
 ## CRU-25 template discovery delivery
 
 Source: `4a80e3ff4454974743db9f8b5444f20bab2f63b4`. CRU-18 is Fixed. The accepted CRU-29 and CRU-30 contracts are on main. CRU-25 can proceed independently of the CRU-21 workspace track.
