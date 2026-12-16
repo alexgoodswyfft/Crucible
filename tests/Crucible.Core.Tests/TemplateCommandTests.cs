@@ -9,7 +9,7 @@ public sealed class TemplateCommandTests
     {
         const string catalog =
             "ID\tVERSION\tKIND\tREQUIRED INPUTS\tOPTIONAL INPUTS\tDESCRIPTION\n" +
-            "aspnet-api\t1.0.0\tapi\tname\tpath (default: services/<name>)\tMinimal ASP.NET Core API with greeting validation and xUnit v3/MTP tests.\n";
+            "aspnet-api\t1.0.1\tapi\tname\tpath (default: services/<name>)\tMinimal ASP.NET Core API with greeting validation and xUnit v3/MTP tests.\n";
 
         var result = await RunCliAsync("template", "list");
 
