@@ -19,6 +19,41 @@ internal static class WorkspaceManifestJson
         return JsonDocument.Parse(input, new JsonDocumentOptions { MaxDepth = MaximumDepth });
     }
 
+    public static byte[] Serialize(WorkspaceValidator.Service[] services)
+    {
+        const string prefix = "{\n  \"schemaVersion\": 1,\n  \"services\": [\n";
+        const string beforeName = "    {\n      \"name\": \"";
+        const string beforePath = "\",\n      \"kind\": \"api\",\n      \"path\": \"";
+        const string entryEnd = "\"\n    }";
+        const string suffix = "\n  ]\n}\n";
+        if (services.Length == 0)
+        {
+            return "{\n  \"schemaVersion\": 1,\n  \"services\": []\n}\n"u8.ToArray();
+        }
+
+        // Declarations use validated ASCII names and paths, so lengths are exact UTF-8 byte counts.
+        var result = new StringBuilder(prefix);
+        foreach (var service in services)
+        {
+            var needsSeparator = result.Length > prefix.Length;
+            var entryLength = (long)beforeName.Length + service.Name.Length + beforePath.Length + service.Path.Length + entryEnd.Length;
+            var totalLength = result.Length + (needsSeparator ? 2 : 0) + entryLength + suffix.Length;
+            if (totalLength > WorkspaceManifestFile.MaximumBytes)
+            {
+                throw WorkspaceManifestFile.ManifestTooLarge();
+            }
+
+            if (needsSeparator)
+            {
+                _ = result.Append(",\n");
+            }
+
+            _ = result.Append(beforeName).Append(service.Name).Append(beforePath).Append(service.Path).Append(entryEnd);
+        }
+
+        return Encoding.UTF8.GetBytes(result.Append(suffix).ToString());
+    }
+
     private static void CheckSyntax(ReadOnlySpan<byte> input)
     {
         try

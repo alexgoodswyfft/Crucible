@@ -18,7 +18,7 @@ internal static class TemplateCommands
             }
         });
 
-        var template = new Command("template", "Discover built-in templates.");
+        var template = new Command("template", "Use template list to discover built-in templates.");
         template.Subcommands.Add(list);
         return template;
     }

@@ -1,5 +1,42 @@
 # CRU-14: Ticket implementation skill
 
+## CRU-26 service creation and registration
+
+### CRU-26 scope and verification plan
+
+Source `e1e281858c8221aee31306a729a472ae63c31a94` on clean branch `feature/cru-26-service-create`. On December 15, 2026, YouTrack showed CRU-23, CRU-24 and CRU-25 Fixed and CRU-29 and CRU-30 accepted. CRU-26 is the first unfinished CRU-22 task. CRU-27 and CRU-28 require accepted CRU-26.
+
+A valid `service create` renders the existing `aspnet-api` assets and appends a normalized schema-1 service declaration. CLI owns grammar, output and exits. Core owns declaration validation, rendering, filesystem ownership and manifest replacement. Generated test acceptance and red/green proof, hosted HTTP walkthrough, deployment and crash recovery are outside this task.
+
+- [x] Refresh the live dependencies, accepted decisions, source revision and existing CRU-22 plan.
+- [x] Wire the approved CLI grammar and results, reusing the shared parser policy.
+- [x] Reuse validation and discovery, preflight the exact bounded candidate, render bounded embedded assets and publish output before replacing the manifest.
+- [x] Verify CLI behavior, byte preservation, candidate-size boundaries, owned rollback, cancellation, indeterminate outcomes and cleanup failures.
+- [x] Generate and Release-build a standalone API outside the checkout. Run the complete repository checks and independently review the final diff.
+- [x] Record acceptance evidence and any remaining publication and ticket actions.
+
+### CRU-26 review and acceptance evidence
+
+- Base `main` returned usage exit 2 for the proposed create invocation. The implementation initialized a standalone workspace, generated `catalog-api` with the packaged `aspnet-api` template, and validated the resulting manifest. Clean success printed `Created service: catalog-api (services/catalog-api)`. Exactly 13 source and configuration files existed before restore. Process tests also exercised a custom destination with a different name, checked project identifiers and references, and confirmed exact appended manifest bytes and preservation of service order.
+- Process tests exercised name, case, template, duplicate identity, workspace, path, overlap, occupancy and command grammar failures. They checked diagnostic exits and compared original and unrelated bytes. Linux verified symlink rejection at the destination and a parent. A real Windows junction probe returned `CRU-PATH`/1 and preserved the manifest and target bytes.
+- The complete normalized candidate passed at exactly 1,048,576 bytes and read back through the real CLI. One-byte overflow, normalization-only overflow and append-only overflow produced `CRU-SCHEMA`/1 with original bytes and directory contents preserved. A controlled overflow probe also verified that resource rendering had not begun.
+- Core fault tests covered unusable template resources, partial staged and candidate writes, detected intervening edits, registration failure after publication, observed precommit cancellation, confirmed registration after late cancellation or a replacement error, unreadable or changed manifest readback, cleanup warnings, retained paths and occupied retries. Boundaries with a confirmed original keep original bytes. A confirmed candidate retains the generated service. An indeterminate result retains and reports owned paths. Rollback uses explicit file ownership and nonrecursive directory removal. Recovery covers ordinary single-writer failures. Process crashes and racing writers remain outside the contract.
+- Generation uses embedded source and filesystem operations. Restore and build ran separately in generated directories outside repository ancestry on Windows and Linux: `dotnet restore Service_catalog_api.slnx -p:Configuration=Release` and `dotnet build Service_catalog_api.slnx --configuration Release --no-restore` passed with zero warnings and errors on SDK 10.0.116.
+- Independent review prompted lazy enumeration of missing parent paths, an early platform path-length diagnostic and rejection of inconsistent directory casing in rendered assets. Regression tests cover an overlong nested path and case-colliding template directories. Re-review confirmed both corrections.
+
+### CRU-26 verification and handoff
+
+Windows SDK 10.0.116 passed `npm ci --ignore-scripts`, `dotnet restore Crucible.slnx -p:Configuration=Release`, `dotnet format Crucible.slnx --verify-no-changes --no-restore`, `npm run lint`, `dotnet build Crucible.slnx --configuration Release --no-restore`, `dotnet test --solution Crucible.slnx --configuration Release --no-build` and `git diff --check`. Release built with zero warnings or errors. The suite passed 210 tests with 14 platform skips and zero failures. npm reported the four documented low-severity tooling advisories. The isolated Linux runner with the same SDK passed the restore, format, Release build and test commands. Linux passed 223 tests with one Windows-only skip and zero failures.
+
+Keep the output-first, manifest-last order while the local single-writer contract holds. Revisit the commit model if concurrent writers, durable crash recovery or additional template sources become requirements. Generated behavioral and HTTP evidence belongs to CRU-27 and CRU-28.
+
+Local source and verification are ready for publication review. The proposed draft is **CRU-26 Create and register API services**, with base `main` and head `feature/cru-26-service-create`. Draft publication, hosted CI, merge and the YouTrack evidence and acceptance actions remain pending. CRU-27 and CRU-28 require accepted CRU-26.
+
+### CRU-26 PR review corrections
+
+- The original head could publish a Linux service whose staging paths were usable but whose final project paths were too long. The manifest validated even though MSBuild could not load the projects. Creation now checks every rendered final path before staging. A Linux regression verifies an actionable `CRU-PATH` and preservation of the original workspace.
+- Service creation help and parse errors now show `--template <id>` in the usage line, matching CRU-29. Process regressions exercise the approved output and exit behavior.
+
 ## CRU-24 read-only workspace validation
 
 Source `b17b2cbf7dfa9ebb9791cf90fbc5e5af884737ee`. YouTrack confirms CRU-23 is Fixed and CRU-29 is accepted. The accepted D1 contract supplies all behavior. CRU-24 has no children and adds no backlog.

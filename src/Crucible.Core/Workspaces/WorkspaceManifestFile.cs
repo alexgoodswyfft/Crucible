@@ -6,7 +6,7 @@ namespace Crucible.Core.Workspaces;
 
 internal static class WorkspaceManifestFile
 {
-    private const int MaximumBytes = 1_048_576;
+    internal const int MaximumBytes = 1_048_576;
     private const int LinuxNonBlocking = 0x800;
     private const int LinuxCloseOnExec = 0x80000;
 
@@ -80,7 +80,7 @@ internal static class WorkspaceManifestFile
         }
     }
 
-    private static WorkspaceException ManifestTooLarge()
+    internal static WorkspaceException ManifestTooLarge()
     {
         return new WorkspaceException("CRU-SCHEMA", WorkspaceDirectory.ManifestLocation("$"), "manifest exceeds 1,048,576 bytes", "reduce its size or choose another workspace.");
     }

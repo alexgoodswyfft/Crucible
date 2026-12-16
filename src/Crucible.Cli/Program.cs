@@ -1,6 +1,7 @@
 using System.CommandLine;
 using System.CommandLine.Help;
 using System.CommandLine.Invocation;
+using System.Globalization;
 using Crucible.Cli;
 using Crucible.Core.Workspaces;
 
@@ -16,6 +17,8 @@ root.Directives.Clear();
 root.Subcommands.Add(InitCommand.Create(args));
 root.Subcommands.Add(ValidateCommand.Create());
 root.Subcommands.Add(TemplateCommands.Create());
+var (service, createService) = ServiceCommands.Create(args);
+root.Subcommands.Add(service);
 
 if (args.Length > 0 && args[0].StartsWith('[') && args[0].EndsWith(']'))
 {
@@ -32,13 +35,13 @@ var result = root.Parse(args, new ParserConfiguration
 
 if (result.Action is ParseErrorAction)
 {
-    _ = await result.InvokeAsync(new InvocationConfiguration { Output = Console.Error, Error = Console.Error });
+    _ = await InvokeAsync(new InvocationConfiguration { Output = Console.Error, Error = Console.Error });
     return 2;
 }
 
 try
 {
-    return await result.InvokeAsync(new InvocationConfiguration
+    return await InvokeAsync(new InvocationConfiguration
     {
         EnableDefaultExceptionHandler = false,
         ProcessTerminationTimeout = TimeSpan.FromSeconds(5)
@@ -58,4 +61,34 @@ catch (Exception)
 {
     await Console.Error.WriteLineAsync("error CRU-INTERNAL: Crucible: unexpected command failure; retry or report the issue.");
     return 1;
+}
+
+async Task<int> InvokeAsync(InvocationConfiguration configuration)
+{
+    if (result.CommandResult.Command != createService || result.Action is not (HelpAction or ParseErrorAction))
+    {
+        return await result.InvokeAsync(configuration);
+    }
+
+    // System.CommandLine 3.0.1 keeps its help layout internal. Preserve the library's
+    // help and error actions and add the required option to the leaf command synopsis.
+    using var help = new StringWriter(CultureInfo.InvariantCulture);
+    var output = configuration.Output;
+    configuration.Output = help;
+    if (result.Action is ParseErrorAction)
+    {
+        configuration.Error = help;
+    }
+
+    var exitCode = await result.InvokeAsync(configuration);
+    var text = help.ToString();
+    var synopsis = $"{Environment.NewLine}  crucible service create <name>";
+    var index = text.LastIndexOf($"{synopsis} ", StringComparison.Ordinal);
+    if (index >= 0)
+    {
+        text = text.Insert(index + synopsis.Length, " --template <id>");
+    }
+
+    await output.WriteAsync(text);
+    return exitCode;
 }
