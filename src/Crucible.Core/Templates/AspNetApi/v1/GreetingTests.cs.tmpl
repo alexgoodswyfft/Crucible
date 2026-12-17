@@ -27,12 +27,17 @@ public sealed class GreetingTests
     [Fact]
     public void AcceptsMaximumLengthName()
     {
-        Assert.IsType<Ok<GreetingResponse>>(Greeting.Create(new string('a', 80)).Result);
+        var name = $" {new string('a', 78)} ";
+        var result = Assert.IsType<Ok<GreetingResponse>>(Greeting.Create(name).Result);
+        Assert.Equal(200, result.StatusCode);
+        Assert.Equal($"Hello, {name}!", result.Value!.Message);
     }
 
     [Fact]
     public void RejectsOverlongName()
     {
-        Assert.IsType<BadRequest<ErrorResponse>>(Greeting.Create(new string('a', 81)).Result);
+        var result = Assert.IsType<BadRequest<ErrorResponse>>(Greeting.Create(new string('a', 81)).Result);
+        Assert.Equal(400, result.StatusCode);
+        Assert.Equal("name must contain 1-80 characters", result.Value!.Error);
     }
 }

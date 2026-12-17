@@ -8,7 +8,7 @@ public static class TemplateCatalog
     [
         new(
             "aspnet-api",
-            "1.0.0",
+            "1.0.1",
             "api",
             "Minimal ASP.NET Core API with greeting validation and xUnit v3/MTP tests.",
             ["name"],
