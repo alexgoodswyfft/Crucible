@@ -25,3 +25,7 @@ Check the complete serialized candidate against reader limits before mutation. N
 ## Combined change verification
 
 Verify cooperating PRs together using the real configured checks. A conflict-free merge tree and green individual CI do not prove their combination passes lint or preserves shared contracts. Confirm that file discovery scans the expected files; a zero-file lint run is not evidence for those files.
+
+## Dependency changes during planning
+
+When a prerequisite changes during planning, refresh its YouTrack resolution and the PR merge revision separately. Compare the planning base with remote main, reconcile the checklist with the merged files and rerun affected checks before reporting readiness.

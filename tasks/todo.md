@@ -765,3 +765,96 @@ The complete serialized candidate now passes declaration/schema/depth and inclus
 Independent correction review found no remaining actionable findings, confirmed shared ordering/preservation/diagnostics, reconstructed zero duplicate headings and checked both diffs. Parent inspected all changed content. On the combined corrected snapshot, every quality-guide command passed: `npm ci --ignore-scripts`; `dotnet restore Crucible.slnx -p:Configuration=Release`; `dotnet format Crucible.slnx --verify-no-changes --no-restore`; `npm run lint` (16 Markdown files, YAML and actionlint 1.7.12); `dotnet build Crucible.slnx --configuration Release --no-restore`; `dotnet test --solution Crucible.slnx --configuration Release --no-build`; and `git diff --check`. SDK 10.0.116; build zero warnings/errors; smoke test 1/1 with no failed/skipped/fallback. Four inherited documented low npm advisories remain.
 
 This proves documentation integration and the unchanged bootstrap baseline, not future product registration safety. Final evidence-only edits/pinned cross-reference receive renewed document/lint/whitespace checks. Publication/readback and final-head hosted CI belong in the authorized PR/ADR descriptions and chat; prior proposal hashes/revisions above remain historical. Neither merge nor decision acceptance is authorized. Both ADRs remain pending explicit maintainer approval.
+
+## CRU-28 | Prove and document the M1 golden path end to end
+
+December 17, 2026. Planning branch `feature/cru-28-plan` based on `origin/main` at `12ab1d5c68b2f1316b40bd2ad443345bf93f1f82`. Prepare a local execution plan for one fresh-workspace CLI-to-HTTP scenario, hosted evidence and a reproducible walkthrough. The initial planning change covered the checklist and lesson. Implementation excludes external writes, packaging, deployment and remote administration.
+
+- [x] Check the live CRU hierarchy, duplicate candidates, prerequisite graph and decisions against the [M1 gate](../ROADMAP.md#milestones).
+- [x] Map the five acceptance criteria to observable checks and concrete failure evidence. Verify the merged CRU-27 behavior against the plan.
+- [x] Review paths, commands, dependencies, lint and whitespace. Record remaining risks and the next action.
+
+### CRU-28 scope and dependency gate
+
+Reuse CRU-28 (Task, Submitted, no children) under CRU-22 (Feature, Submitted) in CRU-20 (Epic, Submitted). CRU-22 needs a developer to discover and scaffold a tested API. CRU-28 supplies the remaining integrated proof and instructions for the M1 exit gate. CRU-18 covered the M0 engineering workflow. No new issues, edits, links, state transitions or decisions are proposed.
+
+| CRU-28 depends on | State at planning | Evidence to reuse |
+| --- | --- | --- |
+| CRU-23 and CRU-24 under CRU-21 | Fixed | Empty workspace initialization and strict manifest validation |
+| CRU-25 and CRU-26 under CRU-22 | Fixed | Catalog, safe generation and registration, detailed conflict and rollback coverage |
+| CRU-27 under CRU-22 | Fixed | Generated behavioral cases, substitutions, run instructions and demonstrated red/green regression |
+
+- [x] **Dependency gate cleared.** On December 17, 2026, [PR #19](https://github.com/alexgoodswyfft/Crucible/pull/19) merged at `12ab1d5` and YouTrack recorded CRU-27 as Fixed. The merged tree matches reviewed head `005bbd5`. Template `aspnet-api` version `1.0.1` strengthens the 80- and 81-unit cases. The CRU-27 evidence above records six passes, a failing trim mutation and six passes after restoration.
+- [x] Keep accepted CRU-19 (xUnit v3/MTP), CRU-29 (schema 1 and CLI) and CRU-30 (embedded template and HTTP contract). Leave CLI, Core and generated assets unchanged. Add one unconditional fact in `tests/Crucible.Core.Tests/GoldenPathTests.cs`, reuse [CliProcess](../tests/Crucible.Core.Tests/CliProcess.cs) and the copied CLI, and keep SDK and long-running process support test-local. No new test project or CI framework.
+
+### CRU-28 execution sequence after the gate
+
+- [x] **AC1, public commands.** Create a unique temporary root outside checkout ancestry with an empty workspace and a sibling results directory. Run each command below through the real Release CLI with the workspace as working directory. Require exit 0, empty stderr and the indicated stdout. Check that discovery leaves the empty workspace unchanged. Use the listed ID and verify exactly one schema-1 registration for `catalog-api`, kind `api`, at `services/catalog-api`.
+
+| Arguments | Expected observation |
+| --- | --- |
+| `init` | `Initialized workspace: <absolute path>` and only `crucible.json` with an empty services array |
+| `template list` | One `aspnet-api` row with version `1.0.1`, kind `api`, required name and optional path |
+| `service create catalog-api --template aspnet-api` | `Created service: catalog-api (services/catalog-api)` |
+| `validate` | `Valid workspace: <absolute path> (1 services)` with unchanged bytes |
+
+- [x] **AC3, preservation before restore.** Place a sentinel in an unregistered directory named `apps/occupied` and snapshot every relative entry and file's bytes. Repeat the create and expect `CRU-IDENTITY` at `$.services[1].name`. Try a fresh name with `--path apps/occupied` containing the sentinel and expect `CRU-CONFLICT`. Save the good manifest, write truncated JSON, then attempt `validate` and a fresh-name create expecting `CRU-SYNTAX`. For each rejection require exit 1, empty stdout, actionable stderr and an unchanged immediate pre-command snapshot, including the malformed bytes. Restore the saved manifest and revalidate. Leave the full matrix to [ServiceCommandTests](../tests/Crucible.Core.Tests/ServiceCommandTests.cs).
+- [x] **AC1, generated behavior.** From `services/catalog-api`, verify SDK `10.0.116` and run the generated instructions below with NuGet.org access or a populated cache. Bound SDK commands separately from the short CLI timeout. Require zero exits. Add `--results-directory <owned-results> --report-xunit-trx --report-xunit-trx-filename Generated.trx` to the automated test invocation. Read the fresh result before cleanup and log each identity and count. Require all six expected cases to pass with no skips, covering Ada, missing, empty, blank, 80 and 81 UTF-16 units.
+
+```sh
+dotnet --version
+dotnet restore Service_catalog_api.slnx -p:Configuration=Release
+dotnet format Service_catalog_api.slnx --verify-no-changes --no-restore
+dotnet build Service_catalog_api.slnx --configuration Release --no-restore
+dotnet test --solution Service_catalog_api.slnx --configuration Release --no-build --minimum-expected-tests 6
+```
+
+- [x] **AC2, real HTTP.** From the service root launch `dotnet src/Service_catalog_api.Api/bin/Release/net10.0/Service_catalog_api.Api.dll --urls http://127.0.0.1:0` directly. Drain both streams concurrently and read the assigned IPv4 loopback address from this child's listening message. Fail on early exit, cancellation or a 20-second startup timeout. Disable redirects and proxies. Allow five seconds per request including body read. Compare status, JSON media type and parsed values for `GET /greet?name=Ada` (200, `{"message":"Hello, Ada!"}`) and `GET /greet` (400, `{"error":"name must contain 1-80 characters"}`).
+- [x] **AC2, teardown.** In `finally`, stop live owned processes by handle, bound exit and log draining independently of test cancellation, then remove only the owned root. Fail visibly on cleanup errors and preserve the original failure, command, phase, elapsed time, exit, bounded output and retained paths. Rehearse a forced readiness timeout with a live child and a failed HTTP assertion in isolated verification. Check child exit, root removal and survival of an independent listener and separate out-of-root sentinel on failure and success. Repeat on a fresh root to expose leaks.
+- [x] **AC4, local CI integration.** Use the existing [workflow](../.github/workflows/ci.yml) on `ubuntu-latest`. The repository-wide minimum of one cannot prove this fact ran. After successful solution tests, have `ci-dotnet` check that the fresh `Crucible.Core.Tests.trx` contains exactly one passing result for the named scenario. Preserve failure uploads and `ci-report`. Keep generated TRX separate and copy generated case results into the scenario output. Prove missing/skipped scenario fixtures and unavailable restore prerequisites fail visibly. Keep unrelated platform skips distinct.
+- [x] **AC5, walkthrough.** Refresh the [README](../README.md) overview and reproduce the sequence from a fresh checkout with Git, the pinned SDK, restore access and an available loopback port. Show repository Release restore/build, then invoke `dotnet run --project src/Crucible.Cli --configuration Release --no-build --` from the checkout with `init <empty-dir>`, `template list`, `service create catalog-api --template aspnet-api --workspace <dir>` and `validate --workspace <dir>`. Use the same absolute workspace outside the checkout throughout. Change to the generated service root, follow the commands above and run `dotnet run --project src/Service_catalog_api.Api --configuration Release --no-build -- --urls http://127.0.0.1:5080`. Show both HTTP requests from a second terminal, alternate port selection and Ctrl+C. Keep quality-tool prerequisites separate.
+- [x] **Local review.** Run every [quality gate](../docs/quality.md#install-and-check) and review the final diff.
+- [ ] **Hosted evidence and handoff.** At authorized publication, match the exact tested revision to the hosted run, all three checks, raw artifact, visible xUnit Summary and nested results. Record commands, exits, counts, skips, HTTP and cleanup outcomes, accepted ADRs, platform limits and learning by criterion on CRU-28 when authorized. Track independent review, publication, hosted proof, merge and YouTrack acceptance separately.
+
+### CRU-28 planning review
+
+The CRU schema supports Task, Feature, Epic and ADR with no required custom fields. Both search pages covered all 30 records including resolved work. The linked prerequisite graph has no cycles or missing keys. All five prerequisites are Fixed. CRU-28 is ready for implementation and remains Submitted. No external write was attempted.
+
+The generated handler tests alone cannot detect a broken route or wire response. One real process scenario adds that evidence at the cost of an SDK restore and bounded startup. Revisit its placement if measured runtime threatens the existing 15-minute job. M2 still needs actual Docker preview, deployment and owned teardown. Local .NET execution covers none of those operations.
+
+Independent planning review found no material gaps. All six local links and their applicable anchors resolved. All six generated commands matched the merged CRU-27 README after stem substitution.
+
+Windows baseline on SDK 10.0.116 passed `npm ci --ignore-scripts` (four documented low-severity advisories), `dotnet restore Crucible.slnx -p:Configuration=Release`, `dotnet format Crucible.slnx --verify-no-changes --no-restore`, `dotnet build Crucible.slnx --configuration Release --no-restore` (zero warnings and errors) and `dotnet test --solution Crucible.slnx --configuration Release --no-build` (212 passed, 15 skipped, zero failed). `npm run lint` passed for 16 Markdown files, YAML and actionlint 1.7.12. `git diff --check` passed. Only this checklist and the dependency verification lesson changed during planning. The baseline preceded the implementation below.
+
+### CRU-28 local implementation
+
+Continue on `feature/cru-28-golden-path` at `12ab1d5` in the attached planning checkout. The two existing changes are the CRU-28 plan and lesson above. Rechecked the live issue, accepted decisions, prerequisite evidence and remote main before implementation. The plan above governs the scenario, CI and walkthrough. Local implementation leaves publication, hosted verification, ticket writes and merge pending.
+
+### CRU-28 implementation review and proposed task evidence
+
+Local implementation on `feature/cru-28-golden-path` uses the merged CRU-27 baseline above. Accepted CRU-19, CRU-29 and CRU-30 remain unchanged. Production code, generated assets, dependencies and the solution layout are unchanged. [GoldenPathTests](../tests/Crucible.Core.Tests/GoldenPathTests.cs) adds a single unconditional xUnit fact. Existing CLI tests share the process and byte snapshot helpers.
+
+1. **CLI and generated behavior.** The copied Release CLI executed all four invocations in the table above with exit 0, expected stdout and empty stderr. The service registered once under schema 1. From the generated service directory, the five SDK commands above with the specified TRX options all exited 0. The nested report contained six passes, zero failures and zero skips. The outer report retained the names and results of `GreetsNamedCaller`, three `RejectsMissingOrBlankName` rows, `AcceptsMaximumLengthName` and `RejectsOverlongName`.
+2. **HTTP and cleanup.** [GeneratedApi](../tests/Crucible.Core.Tests/GeneratedApi.cs) launched the Release DLL on port zero. Both probes returned the exact JSON values and statuses above. The automation terminated the owned process after both responses and awaited exit (Windows exit -1 on intentional termination). Independent review identified ambient Kestrel endpoints overriding the requested binding. Reproduced an early bind failure with an occupied loopback endpoint and single-line logs. Limiting the child environment to host paths and controlled logging fixed the issue. Re-review found no remaining isolation issue.
+3. **Preservation.** Repeated service creation and creation of `other` in the occupied directory exited 1 with `CRU-IDENTITY` and `CRU-CONFLICT` respectively. Both malformed-manifest invocations exited 1 with `CRU-SYNTAX`. All four pre/post path and byte inventories matched, including the sentinel. Revalidation after restoring the original manifest exited 0.
+4. **Reporting.** The existing solution command discovered the scenario on Windows and Linux. Both real TRX files passed the exact workflow PowerShell assertion. On copies of the final Windows report, missing, skipped, failed and duplicated scenario results each caused exit 1. The genuine report with unrelated platform skips exited 0. Hosted `ubuntu-latest` execution, upload and Summary inspection remain pending.
+5. **Developer walkthrough.** Replayed the [README commands](../README.md#getting-started) from a fresh archive of the base and a separate temporary workspace using Windows PowerShell 7. Restore, Release builds, CLI, generated format and tests succeeded with six generated passes. The foreground run on port 5080 served both documented responses. Both curl commands exited 0. Ctrl+C logged shutdown and left no listener. The interrupted shell returned 1. The POSIX shell instructions did not receive a separate manual run.
+
+### CRU-28 failure probes and quality checks
+
+In isolated copies, ran `dotnet test --solution Crucible.slnx --configuration Release --no-build --filter-class Crucible.Core.Tests.GoldenPathTests --minimum-expected-tests 1` with separate TRX output per case. With an unrelated listener, a sentinel outside the scenario and overriding Kestrel/logging environment settings, the following checks passed.
+
+| Variation | Observed result |
+| --- | --- |
+| Ignore the listening marker and shorten startup to three seconds | Exit 2 with timeout and captured live Kestrel startup output |
+| Expect the wrong greeting | Exit 2 with the actual and expected JSON |
+| Give generated restore an absent NuGet config | Restore exit 1 and outer test exit 2 with the missing file diagnostic |
+| Unmodified scenario | Exit 0 with both HTTP checks and all generated cases passing |
+
+In each run the owned root was gone, every started API PID had exited and the unrelated listener and sentinel were intact. The isolated logs and reports are under ignored `artifacts/cru-28/`. The first build exposed an unsupported string-builder overload and synchronous file I/O diagnostics. Corrected both without suppressions.
+
+Windows SDK 10.0.116 passed every repository command listed in the planning review, including the final whitespace check. Release built with zero warnings or errors. The suite increased from 212 to 213 passes, with the same 15 platform skips and zero failures. npm reported the four documented low-severity tooling advisories. The [local report command](../docs/quality.md#test-reports) also passed, with one golden-path result and all six generated outcomes in its messages.
+
+The isolated Linux SDK 10.0.116 runner passed the same Release restore, format and build plus the report command with `CI=true`, 227 passed, one Windows-only skip and zero failures. This used a disposable local SDK environment with no deployed workload. The final Windows report ran the scenario in about 18 seconds. Revisit this cost if the job approaches its 15-minute budget. Only real HTTP exercised Kestrel startup, route binding and serialization. M2 still needs to prove provisioned resource ownership and teardown.
+
+Proposed draft **CRU-28 Prove and document the M1 golden path end to end** targets `main`. Once authorized, publish and verify `ci-dotnet`, `ci-lint`, `ci-report`, the exact revision, artifact and visible report before recording final evidence. Publication, hosted proof, PR review, merge and YouTrack updates remain pending.

@@ -37,7 +37,7 @@ public sealed class ServiceCommandTests : IDisposable
         var manifest = Path.Combine(workspace.FullName, "crucible.json");
         var cancellationToken = TestContext.Current.CancellationToken;
         Assert.Equal(Encoding.UTF8.GetBytes(firstManifest), await File.ReadAllBytesAsync(manifest, cancellationToken));
-        var firstServiceSnapshot = Snapshot(defaultService.FullName);
+        var firstServiceSnapshot = WorkspaceFiles.Snapshot(defaultService.FullName);
 
         var second = await CliProcess.RunAsync(
             this._invocation, "service", "create", "a--b", "--template:aspnet-api", "--path=apps/catalog", "--workspace", workspace.Name);
@@ -45,7 +45,7 @@ public sealed class ServiceCommandTests : IDisposable
         var customService = Assert.Single(Assert.Single(workspace.GetDirectories("apps")).GetDirectories());
         Assert.Equal("catalog", customService.Name);
         AssertGeneratedFiles(customService.FullName, "a--b", "Service_a__b");
-        Assert.Equal(firstServiceSnapshot, Snapshot(defaultService.FullName));
+        Assert.Equal(firstServiceSnapshot, WorkspaceFiles.Snapshot(defaultService.FullName));
 
         const string secondManifest = """
             {
@@ -122,7 +122,7 @@ public sealed class ServiceCommandTests : IDisposable
     public async Task GrammarErrorsWriteUsageAndPreserveWorkspace(string invocation)
     {
         await WriteManifestAsync(this._invocation, """{"schemaVersion":1,"services":[]}""");
-        var original = Snapshot(this._invocation.FullName);
+        var original = WorkspaceFiles.Snapshot(this._invocation.FullName);
 
         var result = await CliProcess.RunAsync(this._invocation, invocation.Split(' '));
 
@@ -130,7 +130,7 @@ public sealed class ServiceCommandTests : IDisposable
         Assert.Empty(result.Stdout);
         Assert.Contains("Usage:", result.Stderr, StringComparison.Ordinal);
         Assert.Contains("crucible service", result.Stderr, StringComparison.Ordinal);
-        Assert.Equal(original, Snapshot(this._invocation.FullName));
+        Assert.Equal(original, WorkspaceFiles.Snapshot(this._invocation.FullName));
     }
 
     [Fact]
@@ -138,13 +138,13 @@ public sealed class ServiceCommandTests : IDisposable
     {
         var workspace = this._invocation.CreateSubdirectory("--help");
         await WriteManifestAsync(workspace, """{"schemaVersion":1,"services":[]}""");
-        var original = Snapshot(this._invocation.FullName);
+        var original = WorkspaceFiles.Snapshot(this._invocation.FullName);
 
         var result = await CliProcess.RunAsync(
             this._invocation, "service", "create", "--template", "aspnet-api", "--workspace", "--help", "--", "--help");
 
         AssertDomainFailure(result, "CRU-IDENTITY", "crucible.json $.services[0].name");
-        Assert.Equal(original, Snapshot(this._invocation.FullName));
+        Assert.Equal(original, WorkspaceFiles.Snapshot(this._invocation.FullName));
     }
 
     [Theory]
@@ -169,12 +169,12 @@ public sealed class ServiceCommandTests : IDisposable
         var outside = this._invocation.CreateSubdirectory("outside");
         byte[] outsideBytes = [255, 1, 0];
         await File.WriteAllBytesAsync(Path.Combine(outside.FullName, "keep.bin"), outsideBytes, cancellationToken);
-        var original = Snapshot(this._invocation.FullName);
+        var original = WorkspaceFiles.Snapshot(this._invocation.FullName);
 
         var result = await CliProcess.RunAsync(workspace, "service", "create", name, "--template", template, "--path", path);
 
         AssertDomainFailure(result, code, location);
-        Assert.Equal(original, Snapshot(this._invocation.FullName));
+        Assert.Equal(original, WorkspaceFiles.Snapshot(this._invocation.FullName));
     }
 
     [Theory]
@@ -190,12 +190,12 @@ public sealed class ServiceCommandTests : IDisposable
 
         byte[] keep = [12, 0, 255];
         await File.WriteAllBytesAsync(Path.Combine(this._invocation.FullName, "keep.bin"), keep, TestContext.Current.CancellationToken);
-        var original = Snapshot(this._invocation.FullName);
+        var original = WorkspaceFiles.Snapshot(this._invocation.FullName);
 
         var result = await CliProcess.RunAsync(this._invocation, "service", "create", "other", "--template", "aspnet-api");
 
         AssertDomainFailure(result, code, "crucible.json $");
-        Assert.Equal(original, Snapshot(this._invocation.FullName));
+        Assert.Equal(original, WorkspaceFiles.Snapshot(this._invocation.FullName));
     }
 
     [Theory]
@@ -212,13 +212,13 @@ public sealed class ServiceCommandTests : IDisposable
         _ = Directory.CreateDirectory(Path.GetDirectoryName(file)!);
         byte[] keep = [18, 255, 255, 0];
         await File.WriteAllBytesAsync(file, keep, TestContext.Current.CancellationToken);
-        var original = Snapshot(this._invocation.FullName);
+        var original = WorkspaceFiles.Snapshot(this._invocation.FullName);
 
         var result = await CliProcess.RunAsync(this._invocation, "service", "create", "catalog-api", "--template", "aspnet-api");
 
         AssertDomainFailure(result, code);
         Assert.Contains(reason, result.Stderr, StringComparison.Ordinal);
-        Assert.Equal(original, Snapshot(this._invocation.FullName));
+        Assert.Equal(original, WorkspaceFiles.Snapshot(this._invocation.FullName));
     }
 
     [Theory]
@@ -271,19 +271,6 @@ public sealed class ServiceCommandTests : IDisposable
         return File.WriteAllTextAsync(Path.Combine(workspace.FullName, "crucible.json"), manifest, TestContext.Current.CancellationToken);
     }
 
-    private static string RelativePath(string directory, string path)
-    {
-        return Path.GetRelativePath(directory, path).Replace(Path.DirectorySeparatorChar, '/');
-    }
-
-    private static (string Path, string? Bytes)[] Snapshot(string directory)
-    {
-        return Directory.EnumerateFileSystemEntries(directory, "*", SearchOption.AllDirectories)
-            .Select(entry => (RelativePath(directory, entry), Directory.Exists(entry) ? null : Convert.ToHexString(File.ReadAllBytes(entry))))
-            .OrderBy(entry => entry.Item1, StringComparer.Ordinal)
-            .ToArray();
-    }
-
     private static void AssertGeneratedFiles(string directory, string name, string stem)
     {
         var appProject = $"src/{stem}.Api/{stem}.Api.csproj";
@@ -295,7 +282,7 @@ public sealed class ServiceCommandTests : IDisposable
             appProject, $"tests/{stem}.Api.Tests/GreetingTests.cs", testProject
         ];
         var actual = Directory.EnumerateFiles(directory, "*", SearchOption.AllDirectories)
-            .Select(file => RelativePath(directory, file))
+            .Select(file => WorkspaceFiles.RelativePath(directory, file))
             .Order(StringComparer.Ordinal);
         Assert.Equal(expected, actual);
 
