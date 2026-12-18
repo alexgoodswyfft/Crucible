@@ -1,8 +1,6 @@
 # Crucible
 
-Crucible is a local-first internal developer platform in early development. It aims to give developers one CLI to scaffold services, provision the infrastructure they need, and manage their lifecycle. The first planned workflow takes an ASP.NET Core API from scaffolding to deployment and teardown on local Docker.
-
-The current repository contains the .NET solution, a CLI with workspace initialization, manifest validation and built-in template discovery, and Core and CLI process tests.
+Crucible is a local-first internal developer platform in early development. Use its CLI to initialize a workspace, discover the built-in ASP.NET Core API template, create a service and validate its manifest. The generated API builds, tests and runs directly with .NET. Local Docker provisioning and teardown are planned for [M2](ROADMAP.md#milestones).
 
 ## Project direction
 
@@ -18,39 +16,60 @@ The current repository contains the .NET solution, a CLI with workspace initiali
 
 ## Getting started
 
-To work from a checkout, install Git and the .NET SDK pinned in [global.json](global.json). Run these commands from the repository root.
+Use Git and .NET SDK `10.0.116`, pinned in [global.json](global.json). Both the repository and the generated solution need NuGet.org access or a populated package cache for restore. The walkthrough uses curl and an available loopback port.
+
+From the root of a fresh checkout, confirm the SDK version and build Crucible in Release mode.
 
 ```sh
-dotnet restore Crucible.slnx
-dotnet build Crucible.slnx --no-restore
-dotnet test --solution Crucible.slnx --no-build
+dotnet --version
+dotnet restore Crucible.slnx -p:Configuration=Release
+dotnet build Crucible.slnx --configuration Release --no-restore
 ```
 
-The solution test command runs the xUnit v3 tests through Microsoft.Testing.Platform.
+### Create and validate a service
 
-If the environment blocks the solution runner's inter-process communication, run the test assembly directly after building.
+Create an empty directory outside the checkout. In a POSIX shell, run `workspace="$(mktemp -d)"`. In PowerShell 7 on Windows, run `$workspace = (New-Item -ItemType Directory -Path "$env:TEMP/crucible-$(New-Guid)").FullName`. Stay in the same terminal at the repository root.
 
 ```sh
-dotnet tests/Crucible.Core.Tests/bin/Debug/net10.0/Crucible.Core.Tests.dll
+dotnet run --project src/Crucible.Cli --configuration Release --no-build -- init "$workspace"
+dotnet run --project src/Crucible.Cli --configuration Release --no-build -- template list
+dotnet run --project src/Crucible.Cli --configuration Release --no-build -- service create catalog-api --template aspnet-api --workspace "$workspace"
+dotnet run --project src/Crucible.Cli --configuration Release --no-build -- validate --workspace "$workspace"
 ```
 
-Initialize an existing empty directory from the checkout:
+- `init` prints the workspace path and creates only `crucible.json`. Running it again preserves the manifest and reports a conflict.
+- `template list` shows `aspnet-api`, its required name and its optional path. Discovery also works outside a workspace.
+- `service create` writes the API, tests and README under `services/catalog-api` and registers the service in the manifest. It leaves restore and build to you.
+- `validate` reports one service without modifying the workspace. Omit `--workspace` to validate the current directory.
+
+### Build, test and run the generated API
+
+Change to the generated service directory so the .NET CLI uses its SDK and test settings. Check that all six greeting tests pass before starting the API.
 
 ```sh
-mkdir demo
-dotnet run --project src/Crucible.Cli -- init ./demo
+cd "$workspace/services/catalog-api"
+dotnet --version
+dotnet restore Service_catalog_api.slnx -p:Configuration=Release
+dotnet format Service_catalog_api.slnx --verify-no-changes --no-restore
+dotnet build Service_catalog_api.slnx --configuration Release --no-restore
+dotnet test --solution Service_catalog_api.slnx --configuration Release --no-build --minimum-expected-tests 6
+dotnet run --project src/Service_catalog_api.Api --configuration Release --no-build -- --urls http://127.0.0.1:5080
 ```
 
-This creates only `demo/crucible.json`. Running `init` again reports a conflict and preserves the existing manifest.
+If port 5080 is busy, choose another available loopback port in both the run command and the requests below. Once the API reports that it is listening, open a second terminal.
 
-Validate a workspace with
-`dotnet run --project src/Crucible.Cli -- validate --workspace ./demo`. Omit
-`--workspace` to validate the current directory. Validation reports the service
-count or the first diagnostic and leaves the workspace unchanged.
+```sh
+curl -i --max-time 5 "http://127.0.0.1:5080/greet?name=Ada"
+curl -i --max-time 5 "http://127.0.0.1:5080/greet"
+```
 
-List built-in templates with `dotnet run --project src/Crucible.Cli -- template list`. Use `template list --help` for command help. Catalog discovery also works from a directory without a Crucible workspace.
+The first request returns HTTP 200 with `{"message":"Hello, Ada!"}`. The missing name in the second request returns HTTP 400 with `{"error":"name must contain 1-80 characters"}`. Press Ctrl+C in the first terminal to stop the API.
 
 ## Quality checks
+
+From the repository root after the Release build, run `dotnet test --solution Crucible.slnx --configuration Release --no-build`. The xUnit v3 suite uses Microsoft.Testing.Platform and includes the full walkthrough in an isolated workspace with an automatically assigned loopback port.
+
+If the environment blocks the solution runner's inter-process communication, use `dotnet tests/Crucible.Core.Tests/bin/Release/net10.0/Crucible.Core.Tests.dll` for diagnosis. Record the blocked solution command separately.
 
 Use [the quality guide](docs/quality.md) for the complete Release build/test, C# formatting, Markdown/YAML and GitHub Actions checks. Quality tooling requires Node.js 22 or newer, PowerShell 7 and the committed npm lockfile. Workleap's .NET conventions are applied to all projects; Release builds treat warnings as errors.
 
@@ -71,7 +90,7 @@ The [workflow contract](docs/agent-workflows.md#authority-and-approval) defines 
 | --- | --- |
 | `src/Crucible.Cli` | CLI entry point and presentation |
 | `src/Crucible.Core` | Built-in template catalog and application logic independent of CLI UI and infrastructure providers |
-| `tests/Crucible.Core.Tests` | Core tests and CLI process tests |
+| `tests/Crucible.Core.Tests` | Core, CLI process and end-to-end API tests |
 
 The CLI references Core so future interfaces can reuse application logic. Add infrastructure and template projects when their first working vertical slice requires them.
 

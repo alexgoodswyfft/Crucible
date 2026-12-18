@@ -20,6 +20,8 @@ Every command must succeed. In automation, stop on a nonzero exit code. A succes
 
 `NuGet.Config` clears inherited package sources and selects nuget.org, where all current dependencies are published. This makes restore independent of personal feeds and avoids NU1507 with central package management. Review source configuration when a private dependency is actually needed; do not suppress the warning or disable auditing to pass a gate.
 
+The solution tests include the M1 golden path. It invokes the CLI in a temporary workspace, restores and builds the generated API in Release, runs its six behavioral cases and probes the API on a dynamically assigned IPv4 loopback port. Local and hosted runs require SDK 10.0.116, NuGet.org access or a populated package cache, permission to start child processes and loopback HTTP. Missing prerequisites fail the scenario.
+
 ## GitHub Actions
 
 The `CI` workflow has three uniquely named checks: `ci-dotnet`, `ci-lint` and `ci-report`. It runs for every PR targeting `main`, including documentation changes, and for pushes to `main`. It does not also run feature-branch pushes. Superseded runs of the same PR are canceled; each `main` push has its own concurrency group.
@@ -30,7 +32,9 @@ Build/lint permissions are explicitly `contents: read`; only the artifact-readin
 
 ### Test reports
 
-The .NET job runs the solution through the existing xUnit/Microsoft.Testing.Platform runner and its bundled TRX reporter. It removes the expected old report before testing and uploads `test-results` with seven-day retention, including after failed tests. The native `--minimum-expected-tests 1` option rejects a run that executes no tests. Upload failure does not replace the original test failure; canceled or skipped tests do not upload a report.
+The .NET job runs the solution through the existing xUnit/Microsoft.Testing.Platform runner and its bundled TRX reporter. It removes the expected old report before testing and uploads `test-results` with seven-day retention, including after failed tests. The native `--minimum-expected-tests 1` option rejects a run that executes no tests. The workflow skips upload if the run is canceled or the entire test step is skipped.
+
+After the test command succeeds, `ci-dotnet` requires exactly one `Passed` result for `Crucible.Core.Tests.GoldenPathTests.CreatesAndRunsGeneratedApi` in the fresh TRX. A missing, skipped or duplicate result fails this check even if other tests passed. Unrelated platform-specific skips are allowed. The generated suite runs inside this scenario and its individual cases appear in the scenario output. Keep the workflow assertion in sync if the scenario is renamed.
 
 The dependent `ci-report` job uses [dorny/test-reporter](https://github.com/dorny/test-reporter/tree/v3.3.1), pinned to the v3.3.1 commit, to read `Crucible.Core.Tests.trx` from that run's artifact. Open the workflow run's **Summary** page to read the expanded **xUnit Tests** report, including totals, duration, individual test outcomes and failure messages/stack traces. The action rejects missing or unparseable reports and fails when tests failed. Its `fail-on-empty` setting covers missing report files; the native test runner enforces the minimum test count.
 
@@ -44,7 +48,7 @@ dotnet test --solution Crucible.slnx --configuration Release --no-build --result
 
 The test command owns the pass/fail result independently of rendering or upload. Do not use VSTest's `--logger trx` with this runner. There is one test project today; use distinct report paths when adding modules.
 
-Verify the visible Summary report against the test logs, including a failing run; the raw `test-results` artifact remains available for tooling. The single current smoke test proves Core assembly loading, not product behavior. A local pass does not verify hosted execution, artifact delivery or presentation. If solution execution fails, diagnose it directly; do not hide it behind an automatic direct-assembly fallback.
+Verify the visible Summary report against the test logs, including a failing run. Confirm the golden path passed on the expected revision and inspect the raw `test-results` artifact for the generated test outcomes. A local pass does not verify hosted execution, artifact delivery or presentation. If solution execution fails, diagnose it directly and record any direct-assembly fallback separately.
 
 ### Merge protection
 

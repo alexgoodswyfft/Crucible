@@ -53,6 +53,18 @@ jobs:
           --results-directory "$GITHUB_WORKSPACE/artifacts/test-results" \
           --report-xunit-trx --report-xunit-trx-filename Crucible.Core.Tests.trx \
           --minimum-expected-tests 1
+      - name: Require the M1 golden path to pass
+        shell: pwsh
+        run: |
+          $scenario = 'Crucible.Core.Tests.GoldenPathTests.CreatesAndRunsGeneratedApi'
+          [xml]$report = Get-Content -Raw artifacts/test-results/Crucible.Core.Tests.trx
+          $results = @($report.TestRun.Results.UnitTestResult | Where-Object testName -CEQ $scenario)
+          if ($results.Count -ne 1) {
+            throw "Expected exactly one result for $scenario. Found $($results.Count)."
+          }
+          if ($results[0].outcome -cne 'Passed') {
+            throw "Expected $scenario to pass. Actual outcome was '$($results[0].outcome)'."
+          }
       - name: Upload test report
         if: ${{ !cancelled() && (steps.tests.outcome == 'success' || steps.tests.outcome == 'failure') }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
