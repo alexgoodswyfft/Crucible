@@ -858,3 +858,43 @@ Windows SDK 10.0.116 passed every repository command listed in the planning revi
 The isolated Linux SDK 10.0.116 runner passed the same Release restore, format and build plus the report command with `CI=true`, 227 passed, one Windows-only skip and zero failures. This used a disposable local SDK environment with no deployed workload. The final Windows report ran the scenario in about 18 seconds. Revisit this cost if the job approaches its 15-minute budget. Only real HTTP exercised Kestrel startup, route binding and serialization. M2 still needs to prove provisioned resource ownership and teardown.
 
 Proposed draft **CRU-28 Prove and document the M1 golden path end to end** targets `main`. Once authorized, publish and verify `ci-dotnet`, `ci-lint`, `ci-report`, the exact revision, artifact and visible report before recording final evidence. Publication, hosted proof, PR review, merge and YouTrack updates remain pending.
+
+## CRU-34 named API resolution
+
+Base `2b78f92a291f014246e912cb15777ca9d4060dba` on `feature/cru-34-resolve-named-api`. CRU-24 and CRU-26 are Fixed and their validation and generation are present on main. Alex explicitly accepted CRU-41 in the M2 planning chat on December 21, 2026. YouTrack reports Verified, and its reviewed text specifies one exact name and the current-directory default. Apply the existing CRU-29 v1 workspace and CRU-30 template conventions.
+
+- [x] Share Core manifest and directory validation with the resolver. Select one exact ordinal name after validating the whole declaration and its registered directories. Return the absolute workspace, selected service directory and expected API project path. Omitted workspace means the invocation directory, without a parent search.
+- [x] Use the same generated project path and stem as the built-in API template. Check each expected project path component before descending and reject missing, mis-cased, wrong-type and linked entries. Keep the project check separate from declaration validation. This change is confined to Core and its tests. Lifecycle commands, staging, build and provider access are outside CRU-34.
+- [x] Exercise real scaffolding and resolution for the single-service and two-service cases, both declaration orders, a custom path, a hyphenated name and omitted workspace. Compare pre/post path inventories and source bytes. Assert safe diagnostics and preservation for invalid manifests, missing or case-mismatched names, unsafe service paths, missing project files and linked project path components. Run the real `validate` command against an ordinary empty service directory and compare its bytes.
+- [x] Run the targeted tests and every [quality gate](../docs/quality.md#install-and-check). Review the diff and record source revision, tool versions, exact commands, exits and coverage by criterion, including platform skips. Explain what valid declarations establish, what later staging and deployment must prove, and when a schema compatibility decision is needed.
+
+### CRU-34 implementation review and proposed YouTrack evidence
+
+Implemented and reviewed the local working tree on `feature/cru-34-resolve-named-api` against main `2b78f92a291f014246e912cb15777ca9d4060dba`. The Core entry point is [ApiServiceResolver.Resolve](../src/Crucible.Core/Workspaces/ApiServiceResolver.cs). It returns the absolute workspace, exact service name, absolute service directory and expected project path. It shares manifest and directory validation with `validate` and `service create`, and uses the built-in template's project path and stem rules. CRU-41 governs explicit selection and defaults. The existing workspace and template decisions are CRU-29 and CRU-30.
+
+1. **Selection.** [Resolver tests](../tests/Crucible.Core.Tests/ApiServiceResolverTests.cs) ran real Release CLI `init` and `service create` for `catalog-api` and `a--b`, each with exit 0. Core returned the exact default and custom paths, including `Service_a__b.Api.csproj`, for both orders. Omitted workspace used the invocation directory, and invoking from a service directory returned `CRU-IO` at `crucible.json $` because no manifest was there. Both success and failure snapshots preserved paths and file bytes.
+2. **Rejections and preservation.** The targeted tests reported `CRU-SYNTAX`, `CRU-VERSION`, `CRU-SCHEMA`, `CRU-IDENTITY`, `CRU-PATH` and `CRU-IO` with manifest or project locations and actionable diagnostics. An unsafe or missing path on a different declaration failed before resolution. Missing, mis-cased and directory-valued projects failed with `CRU-IO`. Four actual Windows junctions at the service directory, source directory, project directory and expected project filename each failed with `CRU-PATH` before a target could be returned. The junction probe compared source bytes and link targets and removed its owned root. The host denied creation of a true file symlink, so the four automated Unix symlink fixtures, including the present and dangling final project symlinks, remain unrun here.
+3. **Declaration and deployment.** `validate` checked v1 declarations and registered directories and passed for an ordinary empty service directory with exit 0. Resolution additionally requires the selected service's expected project entry. It inspects path metadata. Project content, readability, special-file handling, build inputs and buildability still require downstream staging and build verification. The baseline comparison rebuilt the old Release CLI and observed identical stdout, stderr, exit codes and manifest bytes for the empty directory (exit 0), malformed JSON (exit 1, `CRU-SYNTAX`) and traversal (exit 1, `CRU-PATH`). Deriving the project location from the scaffold convention keeps existing declarations usable, with the trade-off that a moved project no longer matches the convention. Revisit schema versioning and compatibility if users need a persisted custom project location, another workload kind or other new fields. The strict v1 parser rejects unknown fields. The existing trusted local workspace contract excludes hard-link alias detection and concurrent path replacement guarantees.
+
+Windows x64 10.0.26300, .NET SDK 10.0.116, runtime 10.0.16, MSBuild 18.0.38, Workleap 2.0.9, xUnit v3 4.0.0, Microsoft.Testing.Platform 2.4.0, Node 24.14.0, npm 11.11.1, PowerShell 7.7.0, Git 2.53.0.windows.1, markdownlint-cli2 0.24.2, Prettier 3.10.2 and actionlint 1.7.12.
+
+| Command | Observed result |
+| --- | --- |
+| `npm ci --ignore-scripts` | Exit 0, with the four documented low-severity development-tool advisories |
+| `dotnet restore Crucible.slnx -p:Configuration=Release` | Exit 0 |
+| `dotnet format Crucible.slnx --verify-no-changes --no-restore` | Exit 0 |
+| `npm run lint` | Exit 0 for Markdown, YAML and actionlint |
+| `dotnet build Crucible.slnx --configuration Release --no-restore` | Exit 0, zero warnings and errors. The initial run flagged missing test cancellation tokens and a redundant cast, corrected without suppressions. |
+| `dotnet test --solution Crucible.slnx --configuration Release --no-build --filter-class Crucible.Core.Tests.ApiServiceResolverTests --minimum-expected-tests 13` | Exit 0, 13 passed, four Unix link skips, zero failed |
+| `dotnet test --solution Crucible.slnx --configuration Release --no-build` | Exit 0, 226 passed, 19 platform skips, zero failed |
+| `pwsh -NoProfile -File artifacts/cru-34/verify-junctions.ps1` | Exit 0, four reparse-point rejections with matching byte and link inventories |
+| `pwsh -NoProfile -File artifacts/cru-34/compare-validate.ps1` | Exit 0, three matching baseline comparisons and owned-root cleanup |
+| `git diff --check` | Exit 0 |
+
+The independent local review found no blocking defects. The change calls no provider and creates no infrastructure. At the local implementation handoff, publication, hosted CI, merge and YouTrack acceptance were pending. CRU-34 was read back as Submitted with no evidence comment.
+
+### CRU-34 draft publication plan
+
+- [x] Confirm the current task prerequisites, clean publication target and exact locally verified delta against `main`.
+- [ ] Commit only the CRU-34 files and publish `feature/cru-34-resolve-named-api` as a draft against `main` in `alexgoodswyfft/Crucible`. Read back the draft state, refs, head commit and scope.
+- [ ] Verify `ci-dotnet`, `ci-lint` and `ci-report` on the published head. Read the hosted Linux TRX and require one passing row for each of the four resolver symlink fixtures. Record the run and artifact links alongside the PR.

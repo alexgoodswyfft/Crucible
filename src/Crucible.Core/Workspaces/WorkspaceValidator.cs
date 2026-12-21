@@ -8,11 +8,17 @@ public static class WorkspaceValidator
     {
         cancellationToken.ThrowIfCancellationRequested();
         var workspace = WorkspaceDirectory.Resolve(directory, invocationDirectory);
-        var services = ReadServices(WorkspaceManifestFile.Read(workspace));
+        var services = ReadValidatedServices(workspace, WorkspaceManifestFile.Read(workspace), cancellationToken);
+        return (workspace, services.Length);
+    }
+
+    internal static Service[] ReadValidatedServices(string workspace, ReadOnlyMemory<byte> input, CancellationToken cancellationToken)
+    {
+        var services = ReadServices(input);
         var declaredPaths = new ServicePath.Declarations();
         var paths = ValidateDeclarations(workspace, services, declaredPaths);
         VerifyDirectories(workspace, paths, declaredPaths, cancellationToken);
-        return (workspace, services.Length);
+        return services;
     }
 
     internal static void VerifyDirectories(string workspace, ReadOnlySpan<ServicePath> paths, ServicePath.Declarations declaredPaths, CancellationToken cancellationToken)

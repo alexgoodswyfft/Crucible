@@ -4,6 +4,8 @@ namespace Crucible.Core.Templates;
 
 public static class TemplateCatalog
 {
+    internal const string ApiProjectOutputPath = "src/{{ServiceStem}}.Api/{{ServiceStem}}.Api.csproj";
+
     public static ImmutableArray<TemplateDescriptor> BuiltIn { get; } =
     [
         new(
@@ -22,7 +24,7 @@ public static class TemplateCatalog
                 new("Directory.Build.props", "Directory.Build.props"),
                 new("Directory.Packages.props", "Directory.Packages.props"),
                 new("NuGet.Config", "NuGet.Config"),
-                new("Api.csproj", "src/{{ServiceStem}}.Api/{{ServiceStem}}.Api.csproj"),
+                new("Api.csproj", ApiProjectOutputPath),
                 new("Program.cs", "src/{{ServiceStem}}.Api/Program.cs"),
                 new("Greeting.cs", "src/{{ServiceStem}}.Api/Greeting.cs"),
                 new("Api.Tests.csproj", "tests/{{ServiceStem}}.Api.Tests/{{ServiceStem}}.Api.Tests.csproj"),

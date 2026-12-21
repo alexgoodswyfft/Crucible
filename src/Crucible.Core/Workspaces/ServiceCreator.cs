@@ -16,10 +16,7 @@ public static class ServiceCreator
         cancellationToken.ThrowIfCancellationRequested();
         var workspace = WorkspaceDirectory.Resolve(directory, invocationDirectory);
         var original = WorkspaceManifestFile.Read(workspace);
-        var existing = WorkspaceValidator.ReadServices(original);
-        var existingDeclarations = new ServicePath.Declarations();
-        var existingPaths = WorkspaceValidator.ValidateDeclarations(workspace, existing, existingDeclarations);
-        WorkspaceValidator.VerifyDirectories(workspace, existingPaths, existingDeclarations, cancellationToken);
+        var existing = WorkspaceValidator.ReadValidatedServices(workspace, original, cancellationToken);
 
         var template = TemplateCatalog.Find(templateId)
             ?? throw new WorkspaceException("CRU-TEMPLATE", "--template", "unknown template ID", "use crucible template list to list available IDs.");
