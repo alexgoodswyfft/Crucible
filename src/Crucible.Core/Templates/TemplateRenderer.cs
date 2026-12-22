@@ -11,7 +11,7 @@ internal static partial class TemplateRenderer
 
     public static List<RenderedAsset> Render(TemplateDescriptor template, string serviceName, Func<TemplateAsset, Stream> openAsset, CancellationToken cancellationToken)
     {
-        var stem = $"Service_{serviceName.Replace('-', '_')}";
+        var stem = GetServiceStem(serviceName);
         var assets = new List<RenderedAsset>(template.Assets.Length);
         var files = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var directories = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -46,6 +46,16 @@ internal static partial class TemplateRenderer
         }
 
         return assets;
+    }
+
+    internal static string GetApiProjectPath(string serviceName)
+    {
+        return Substitute(TemplateCatalog.ApiProjectOutputPath, serviceName, GetServiceStem(serviceName));
+    }
+
+    private static string GetServiceStem(string serviceName)
+    {
+        return $"Service_{serviceName.Replace('-', '_')}";
     }
 
     private static string Substitute(string text, string name, string stem)
