@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Crucible.Core/Crucible.Core.csproj" />
+    <PackageReference Include="Pulumi.Automation" />
+    <PackageReference Include="Pulumi.Docker" />
+    <PackageReference Include="Meziantou.Framework.Win32.CredentialManager" />
+    <!-- Patched transitive dependencies until Pulumi.Automation updates its minimum versions. -->
+    <PackageReference Include="OpenTelemetry.Api" />
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />
+    <PackageReference Include="YamlDotNet" />
+  </ItemGroup>
+</Project>
