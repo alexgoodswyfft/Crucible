@@ -17,18 +17,30 @@ public static class ApiServiceResolver
         cancellationToken.ThrowIfCancellationRequested();
         var workspace = WorkspaceDirectory.Resolve(directory, invocationDirectory);
         var services = WorkspaceValidator.ReadValidatedServices(workspace, WorkspaceManifestFile.Read(workspace), cancellationToken);
-        var index = Array.FindIndex(services, service => string.Equals(service.Name, name, StringComparison.Ordinal));
-        if (index < 0)
-        {
-            throw new WorkspaceException("CRU-IDENTITY", WorkspaceDirectory.ManifestLocation("$.services"),
-                "service name is not declared in this workspace", "use the exact name of a registered API.");
-        }
-
+        var index = FindService(services, name);
         var service = services[index];
         var serviceDirectory = Path.GetFullPath(service.Path, workspace);
         var projectPath = TemplateRenderer.GetApiProjectPath(service.Name);
         var location = $"{WorkspaceDirectory.ManifestLocation(WorkspaceValidator.ServiceField(index, "path"))} ({projectPath})";
         return (workspace, service.Name, serviceDirectory, VerifyProject(serviceDirectory, projectPath, location, cancellationToken));
+    }
+
+    public static string ResolveIdentity(string name, string? directory, string invocationDirectory, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        var workspace = WorkspaceDirectory.Resolve(directory, invocationDirectory);
+        var services = WorkspaceValidator.ReadServices(WorkspaceManifestFile.Read(workspace));
+        WorkspaceValidator.ValidateDeclarations(workspace, services, new ServicePath.Declarations());
+        FindService(services, name);
+        return workspace;
+    }
+
+    private static int FindService(WorkspaceValidator.Service[] services, string name)
+    {
+        var index = Array.FindIndex(services, service => string.Equals(service.Name, name, StringComparison.Ordinal));
+        return index >= 0 ? index
+            : throw new WorkspaceException("CRU-IDENTITY", WorkspaceDirectory.ManifestLocation("$.services"),
+                "service name is not declared in this workspace", "use the exact name of a registered API.");
     }
 
     private static string VerifyProject(string directory, string projectPath, string location, CancellationToken cancellationToken)
