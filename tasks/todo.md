@@ -898,3 +898,149 @@ The independent local review found no blocking defects. The change calls no prov
 - [x] Confirm the current task prerequisites, clean publication target and exact locally verified delta against `main`.
 - [ ] Commit only the CRU-34 files and publish `feature/cru-34-resolve-named-api` as a draft against `main` in `alexgoodswyfft/Crucible`. Read back the draft state, refs, head commit and scope.
 - [ ] Verify `ci-dotnet`, `ci-lint` and `ci-report` on the published head. Read the hosted Linux TRX and require one passing row for each of the four resolver symlink fixtures. Record the run and artifact links alongside the PR.
+
+## CRU-35 isolated local Automation stacks
+
+Source `a43980bbedbe849a828a56d2bacad8e42dd3e9e6` on
+`feature/cru-35-isolated-automation-stacks`. CRU-35 is a Submitted M2 Task under
+CRU-32, with no children. Its sole direct prerequisite is CRU-42, which is
+Verified. CRU-42 records Alex's decisions for per-service stacks, native per-user
+state, native per-stack credentials, an explicit headless file option, relocation
+and ownership. CRU-35 directs verification of the proposed inline Automation and
+Docker integration. CRU-34 is Fixed, and the named API resolver is on main.
+CRU-36 and CRU-37 consume this slice. The open Feature and Epic group delivery.
+Reuse the existing records and contracts. No issue writes or new backlog are needed.
+
+- [x] Read the live issue, schema, parent and directional links. Confirm the
+  maintainer decisions recorded in CRU-42 and isolate a clean checkout at the
+  current remote main revision.
+- [x] Add one infrastructure project referencing Core and centrally pin the
+  compatible Pulumi Automation and Docker SDK packages. Document the exact
+  tested CLI, Docker provider plugin, Docker Engine and Buildx versions and how
+  to supply prerequisites. Keep the M1 CLI and Core free of provider SDK
+  references. Consume the existing Core target resolution where needed.
+- [x] Open a deterministic stack for the canonical workspace root and exact
+  service name in an explicit private, platform-native per-user file backend.
+  Resolve filesystem aliases and reject state within the workspace before
+  writing. Isolate Automation settings, working directory and Pulumi home.
+  Support the accepted per-stack credential and explicitly supplied headless
+  passphrase file paths. Preserve credentials across processes, fail safely
+  when unavailable and keep credentials outside the state directory and
+  diagnostics. Distinguish intentional stack creation from lookup of existing
+  state. Verify engine identity against persisted target evidence when
+  reopening a stack.
+- [x] Check the effective Docker context and Buildx builder before opening
+  state. Require both to resolve to the same verified local engine. Reject
+  incompatible versions, remote or ambiguous targets and conflicting settings
+  without switching global configuration. Return safe diagnostics for
+  unavailable tools, inaccessible state, lost state and daemon mismatch.
+- [x] Exercise the production infrastructure entry point with the real Pulumi
+  CLI. Create and preview only a minimal inline program and reopen the same
+  stack from a second process. Compare equivalent spellings of one root, two
+  workspace roots sharing one name and two distinct names under one root.
+  Record the resolved backend and stack identities, version outputs, exits,
+  redacted diagnostics and before/after workspace paths and bytes.
+- [x] Exercise inside-workspace rejection before any write, including an alias
+  when supported. Check unavailable tools, inaccessible state, conflicting
+  settings, remote context, remote builder, a different recorded daemon, moved
+  root and missing stack lookup. Demonstrate that failures do not substitute
+  new stacks, mutate shared configuration or disclose a test secret. Distinguish
+  direct observations from fixture-based checks. Run the M1 golden path in a
+  child process with the provisioning tools unavailable.
+- [x] Run targeted tests and every [quality check](../docs/quality.md#install-and-check).
+  Review the final diff against the acceptance criteria. Record observed
+  commands and exits, exact revision, tool versions, each check's coverage,
+  and any unverified scenarios.
+- [ ] Independently review the final candidate and open the requested draft PR against main.
+
+### CRU-35 verification scope and cleanup
+
+No workload declarations, Docker builds, pulls or pushes, apply, destroy,
+staging, public lifecycle commands or manifest changes are in this slice.
+CRU-36 and CRU-37 handle staging and the resource preview. The real verification
+uses disposable workspace and private Pulumi roots owned by the test and
+read-only Docker context, builder, daemon and inventory commands against the
+local engine. Record starting inventory, expected changes limited to owned files
+and state, actual IDs, ending inventory, failure cleanup and residuals. Any
+negative context or builder fixture stays in test-owned storage. Keep existing
+Docker contexts, builders and native credentials outside test cleanup. Remove
+only verified test-owned files and any explicitly test-owned credential entries.
+
+### CRU-35 review
+
+Planning verified CRU-42 and the working base. Docker Client and Engine
+29.10.1, Buildx 0.39.0 and SDK 10.0.116 were found. The Pulumi CLI was absent
+from the initial path. Use an isolated compatible CLI for delivery probes.
+The implementation handoff will record exactly which ordinary metadata and
+encrypted data were created and retained, what relocation and loss prevent,
+the trade-off of path-based identity, and the conditions for revisiting recovery.
+Record local verification, independent review, draft publication, hosted CI,
+merge and YouTrack acceptance separately.
+
+### CRU-35 implementation and evidence
+
+The Release probe invokes the infrastructure entry point from separate
+processes. On Windows x64 10.0.26300 with SDK 10.0.116, runtime 10.0.16,
+PowerShell 7.7.0, Node 24.14.0, npm 11.11.1, and Git 2.53.0.windows.1, it
+created and previewed a stack with CLI 3.282.0 and Automation SDK 3.122.1.
+The Docker SDK and separately installed resource plugin both used 5.3.0.
+Docker client and engine reported 29.10.1, Buildx 0.39.0 and BuildKit 0.35.1.
+Release restored patched OpenTelemetry 1.22.0 and YamlDotNet 18.1.2 to address
+advisories in the upstream minimum dependency graph without suppressing audit.
+
+- **Isolation and lookup.** A real file-backend create and empty inline
+  preview exited 0. A separate process reopened the identical stack and
+  backend through an equivalent path with exit 0. Two distinct roots using the
+  same service and two services under one root produced distinct IDs,
+  including case-only differences in a Windows case-sensitive directory.
+  All headless stacks used distinct protected files. The default Windows
+  Credential Manager path created and reopened a separate stack, and its
+  owned credential entry was removed. The file backend ran without a
+  Pulumi Cloud access token.
+- **Boundaries.** Exit 1 with controlled diagnostics for state under the
+  workspace directly and via a junction, links from existing backend and
+  Pulumi-home metadata into the workspace, unavailable Docker or Pulumi,
+  conflicting environment settings, a missing credential file, and a wrong
+  passphrase. A valid create succeeded after the earlier missing-file failure.
+  An actual SSH context stored in disposable Docker config and both persisted
+  Buildx selection modes failed before opening Pulumi state. An ACL-denied state location and an incompatible
+  state path and a fixture recording another daemon ID also failed. The
+  selected daemon was the real local engine. The alternate daemon ID and
+  custom builder selections were fixtures, with no second engine or
+  remote builder contacted. A moved workspace and a removed checkpoint failed
+  lookup without recreating state.
+- **Persistence and cleanup.** All resolved backend paths were inside the
+  owned external state root. The workspace path and byte inventories matched
+  before and after, including the workspace after the move. Files recorded
+  under test-owned state included project YAML, passphrase salt and encrypted
+  check in the stack YAML, backend metadata, checkpoint and backup, the
+  daemon ID, lock, Pulumi home hints, selection and log files. No passphrase
+  appeared in diagnostic or state scans. The before and after Docker container,
+  image/tag, network and volume inventories matched. No test workload IDs
+  were allocated. Exact existing IDs, resolved paths, commands and exits
+  were captured locally in ignored artifacts/cru-35. Failure cleanup removed
+  owned temporary directories and restored fixture state and ACLs.
+- **Trade-off.** A path-based stack identity keeps independent checkouts
+  separate without a registry. Moving to another canonical path cannot
+  locate the old stack. Missing state cannot prove absence or be silently
+  replaced. Revisit explicit recovery and adoption in M3. The empty program
+  does not exercise provider resource ownership. macOS and Linux native
+  credentials, a real second daemon, and provider workloads remain unverified.
+
+| Command | Observed result |
+| --- | --- |
+| `npm ci --ignore-scripts` | Exit 0 with the four documented low-severity development-tool advisories |
+| `dotnet restore Crucible.slnx -p:Configuration=Release` | Exit 0 with the chosen dependency pins |
+| `dotnet format Crucible.slnx --verify-no-changes --no-restore` | Exit 0 |
+| `npm run lint` | Exit 0 for Markdown, YAML and Actions |
+| `dotnet build Crucible.slnx --configuration Release --no-restore` | Exit 0, zero warnings and errors |
+| `dotnet test --solution Crucible.slnx --configuration Release --no-build` | Exit 0, 226 passed, 19 platform skips, zero failed |
+| `pwsh -NoProfile -File scripts/Test-LocalAutomation.ps1 -PulumiDirectory <cli-bin-directory>` | Exit 0 for the live Windows probe and owned cleanup. The harness invokes the M1 golden path with Docker and Pulumi removed from PATH, with one passing scenario. |
+| `git diff --check` | Exit 0 |
+
+Independent review identified checkout and state path aliasing, case-sensitive
+canonical path collisions, persisted default-context builder selection and
+create retry after invalid credentials. The candidate addresses those cases.
+The independent final review, draft publication, hosted CI, merge and ticket
+acceptance are separate from this local evidence. YouTrack was read without
+issuing mutations.

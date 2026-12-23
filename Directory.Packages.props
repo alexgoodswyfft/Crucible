@@ -3,9 +3,16 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
+    <PackageVersion Include="Meziantou.Framework.Win32.CredentialManager" Version="3.0.14" />
+    <PackageVersion Include="Pulumi.Automation" Version="3.122.1" />
+    <PackageVersion Include="Pulumi.Docker" Version="5.3.0" />
     <PackageVersion Include="System.CommandLine" Version="3.0.1" />
     <PackageVersion Include="Workleap.DotNet.CodingStandards" Version="2.0.9" />
     <PackageVersion Include="xunit.v3.mtp-v2" Version="4.0.0" />
     <PackageVersion Include="Microsoft.Testing.Platform" Version="2.4.0" />
+    <!-- Patched transitive dependencies until Pulumi.Automation updates its minimum versions. -->
+    <PackageVersion Include="OpenTelemetry.Api" Version="1.22.0" />
+    <PackageVersion Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" Version="1.22.0" />
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 </Project>

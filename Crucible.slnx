@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/Crucible.Core/Crucible.Core.csproj" />
     <Project Path="src/Crucible.Cli/Crucible.Cli.csproj" />
+    <Project Path="src/Crucible.Infrastructure/Crucible.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Crucible.Core.Tests/Crucible.Core.Tests.csproj" />

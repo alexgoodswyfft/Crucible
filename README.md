@@ -90,6 +90,7 @@ The [workflow contract](docs/agent-workflows.md#authority-and-approval) defines 
 | --- | --- |
 | `src/Crucible.Cli` | CLI entry point and presentation |
 | `src/Crucible.Core` | Built-in template catalog and application logic independent of CLI UI and infrastructure providers |
+| `src/Crucible.Infrastructure` | [Isolated local Pulumi Automation](docs/local-automation.md) and Docker target verification |
 | `tests/Crucible.Core.Tests` | Core, CLI process and end-to-end API tests |
 
 The CLI references Core so future interfaces can reuse application logic. Add infrastructure and template projects when their first working vertical slice requires them.
