@@ -34,6 +34,9 @@ RUN set -eu; \
     test -f "/publish/{{AssemblyName}}.dll"
 
 FROM runtime AS api
+ARG CRUCIBLE_STACK
+ARG CRUCIBLE_DEPLOYMENT
+LABEL io.crucible.stack=$CRUCIBLE_STACK io.crucible.deployment=$CRUCIBLE_DEPLOYMENT
 WORKDIR /app
 COPY --from=build /publish/ ./
 ENV ASPNETCORE_HTTP_PORTS=8080

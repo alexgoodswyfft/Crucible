@@ -1229,3 +1229,149 @@ cleanup, matching initial and final inventories, and unchanged source hashes.
 Exact commands and exits are in ignored `artifacts/cru-36/docker-probe-remediated.log`.
 
 Draft publication, hosted CI, merge and YouTrack acceptance are pending.
+
+## CRU-37 local Docker preview
+
+### CRU-37 scope and prerequisites
+
+CRU-37 is the final preview task under CRU-32 in the CRU-31 M2 epic. It
+has no children or comments. Reuse CRU-35 and CRU-36, both Fixed and
+merged in PRs #22 and #23. Reuse the transitive CRU-34 named API resolver,
+Fixed and merged in PR #21. CRU-41, CRU-42 and CRU-43 are Verified and
+record Alex's choices for the named command, isolated stack and managed
+image. The downstream CRU-38 owns apply, destroy and their cleanup
+semantics. No issue creation, refinement or new ADR is needed for this
+slice. Planning base and fetched main are
+`38ad72336ba45a0f1f9bc2933879aec05eddd2d6` on `feature/cru-37`.
+
+Use the accepted v1 workspace, per-service ownership and managed recipe
+contracts. Leave deploy, destroy, updates, live builds, cloud state,
+generated assets and new manifest options outside this slice.
+
+### CRU-37 execution checklist
+
+- [x] Verify live YouTrack criteria, parent, links, direct and transitive
+  prerequisites and accepted ADR text. Verify the merged prerequisites
+  on current main and prepare an isolated feature worktree.
+- [x] Add `preview <name> [--workspace <directory>]` using the existing
+  parser and command conventions. Support help, the current-directory
+  default and exact name selection. Keep parsing, output and exit
+  mapping in CLI. Resolve the named API and orchestrate a provider-neutral
+  preview through Core. Compose one concrete infrastructure integration
+  in CLI without adding provider dependencies to Core or invocation-time
+  prerequisites to the M1 commands.
+- [x] Extend isolated Automation stack opening for one inline program.
+  Reuse deterministic stack identity, the per-target lock, daemon
+  verification, private file backend and credential rules. Safely reopen
+  a preview-only stack in a new process. Keep the planned deployment
+  identity stable across processes. Reject an existing deployment and
+  incomplete or ambiguous ownership without changing Docker. Reuse the
+  managed input selection, and keep any staging outside the workspace
+  and alive through provider exit. Dispose owned staging on success,
+  failure and cancellation. Preserve actionable evidence if cleanup fails.
+- [x] Declare an explicit provider for the verified local target, one
+  Docker image and its dependent container. Use the CRU-43 image tag
+  convention, ownership metadata, managed context, `BuildOnPreview=false`
+  and `SkipPush=true`. Request only IPv4 loopback publication with a
+  Docker-assigned host port mapped to container 8080. Cross-check the
+  pinned SDK and provider for these semantics. Derive reported workload
+  actions from structured Automation preview events. Show the selected
+  workspace, API, owner, Docker target, planned image and container,
+  dynamic loopback intent and deferred build in stdout on success.
+- [x] Add deterministic tests for CLI help and malformed or duplicate
+  options, exact target and workspace selection, fail-before-provider
+  validation, resource event mapping and actionable redacted errors.
+  Verify exits 0 for success and help, 2 for usage, 1 for operational
+  failure and 130 for observed cancellation, with errors on stderr.
+  Keep the default test suite runnable without Docker or Pulumi.
+- [x] Run the live acceptance probe on the verified local daemon using
+  the agreed owned scope. Use a disposable scaffold, a private state
+  root and Pulumi home, owned staging, and a protected credential
+  file where supported by the harness or a verified test-owned native
+  entry for the normal CLI path. Verify the exact daemon, builder,
+  pinned CLI and plugin versions, and record all initial Docker IDs and
+  image tags plus source paths and hashes. Use read-only Docker probes
+  and compare the structured Automation events with CLI stdout for a
+  fresh target and a repeat from a separate process. Assert the same
+  stack, planned identities and actions, no assigned port, and equal
+  Docker inventories and source hashes. Check daemon events or other
+  available scoped observations for build, pull, push, tag and
+  workload activity. Account for plugin, stack, credentials and staging
+  separately. Check for remaining files and processes after targeted
+  cleanup. Do not alter shared daemon state.
+- [x] Exercise invalid arguments, an invalid target, a real provider
+  failure and bounded cancellation in the owned scope. Verify useful
+  diagnostics without credential, raw provider log or staging content
+  disclosure. Capture elapsed cancellation time, exit and process/staging
+  cleanup evidence. Verify M1 commands without either provisioning tool.
+  Track expected retained private state and any unexpected residue.
+- [x] Document what the resulting plan predicts, private state and plugin
+  prerequisites, and why it cannot certify the build or a reachable API.
+  Record the trade-off of the no-build provider graph and revisit it if
+  the pinned provider no longer honors the preview and binding contract.
+- [x] Run every [quality check](../docs/quality.md#install-and-check),
+  review the complete diff and validate each criterion against the actual
+  revision, exact commands, versions, outputs, exits and safe diagnostics.
+  Keep detailed logs in ignored artifacts and portable evidence here.
+- [ ] Hand off the local candidate to a fresh reviewer. Resolve any
+  actionable findings and re-review affected changes. A separate agent
+  opens the authorized draft PR and verifies the published head and
+  observed hosted checks. Prepare ticket extent, evidence and learning
+  for handoff if YouTrack writes remain outside the authorization.
+
+### CRU-37 implementation and evidence
+
+The Release candidate was verified from base
+`38ad72336ba45a0f1f9bc2933879aec05eddd2d6`. The host used Windows x64,
+.NET SDK 10.0.116, Docker client and engine 29.10.1, Buildx 0.39.0, Pulumi
+CLI 3.282.0, Automation SDK 3.122.1, Docker SDK and plugin 5.3.0, Node
+24.14.0, npm 11.11.1 and PowerShell 7.7.0. The daemon used the
+`desktop-linux` context and its context-backed builder.
+
+| Criterion | Local evidence |
+| --- | --- |
+| Named preview and event agreement | Ran the Release CLI as `preview catalog-api --workspace <owned-workspace>`, then as `preview catalog-api` in a separate process from that workspace. Both exited 0 with matching stdout and empty stderr. Captured the same provider, image and dependent container `create` events from the real engine while Automation received its normal event stream. The CLI printed the matching owner, deployment identity, target and workload actions. The container event requested 8080/TCP at `127.0.0.1` with no external port. The image event had `BuildOnPreview=false` and `SkipPush=true`. |
+| Preview effects | Compared Docker container IDs and states, image IDs and tags, network IDs, volume names, and workspace paths and hashes across success, failure, cancellation and retry. All 11 Docker rows and 38 source rows matched. Queried `docker events --since <start> --until <finish>` for image and container events and observed zero. No resources or pending operations were present in the stack checkpoint. Eleven private stack files remained during the test, including the checkpoint, stack settings, lock, engine identity and planned deployment ID, alongside the separately installed plugin and ordinary Pulumi metadata. Successful, failed and canceled invocations left no new staging or isolated Buildx probe files. |
+| Failure, cancellation and M1 | Duplicate `--workspace` returned 2. Selecting `Catalog-api` in a workspace with `catalog-api` returned 1 with the exact-name diagnostic. An unsupported `DOCKER_HOST` returned 1 and named the variable without its value. A test-only cert path in the actual provider process produced a Docker provider failure after provider startup. CLI exited 1 and reported the plugin, daemon and managed-input checks without exposing the fixture path or raw diagnostic. An isolated Windows console sent Ctrl+C after the real provider-create event. The CLI exited 130 in 1.08 seconds with no remaining Pulumi or provider process, and a retry returned 0 with the same plan. The CRU-35 live automation probe passed, including M1 GoldenPath with both provisioning tools absent from PATH. |
+| Preview limits | The README and local Automation guide explain the no-build program, private runtime state and why preview cannot certify a successful build or an accessible API. No deployment or teardown was executed. |
+
+The fixture expected private files and a native credential for each owned
+stack and no Docker changes. Test-owned native credentials were removed and
+their absence was verified. Automatic command review rejected recursive
+deletion of the isolated test root, which still contains owned fixture files
+and one staged directory from an earlier forcibly terminated harness attempt.
+No owned test process remains. This residual is outside the source workspace
+and separate from staging cleanup in the completed preview scenarios. The
+ignored CRU-37 artifacts record the exact inventories, sanitized event fields,
+diagnostics and fixture commands.
+
+All configured quality commands returned exit 0.
+
+- `npm ci --ignore-scripts` reported the four documented low-severity tooling advisories.
+- `dotnet restore Crucible.slnx -p:Configuration=Release`
+- `dotnet format Crucible.slnx --verify-no-changes --no-restore`
+- `npm run lint` passed Markdown, YAML and Actions checks.
+- `dotnet build Crucible.slnx --configuration Release --no-restore` produced zero warnings.
+- `dotnet test --solution Crucible.slnx --configuration Release --no-build` passed 258 tests, with 21 platform-dependent skips.
+- `git diff --check`
+- `pwsh -NoProfile -File scripts/Test-LocalAutomation.ps1 -PulumiDirectory <owned-cli-bin>` passed the preceding stack and GoldenPath checks.
+
+### CRU-37 review and YouTrack handoff
+
+The implementation uses a small Core preview contract and keeps the pinned
+Docker graph in Infrastructure. The preview reads v3 checkpoints directly
+with the operation lock held because Automation's export command requests
+decrypted secret values. The checkpoint check and read-only Docker inventory
+protect the fresh-deployment scope. CRU-41, CRU-42 and CRU-43 cover the
+CLI, state and image contracts. No new architecture decision was needed.
+
+Provider events established that one no-build graph can predict the image
+and dependent container with all Docker changes deferred to apply. The
+trade-off is that confirmation of the local recipe, publish binding and API
+health belongs to later deployment work. Revisit checkpoint and graph
+handling if a future provider or CLI pin changes the no-build or state
+semantics, or when M3 adds updates and recovery.
+
+Independent review, draft publication, hosted checks, merge and ticket
+acceptance remain ahead of this local implementation handoff. The evidence
+above is prepared for CRU-37 if a YouTrack update is authorized.

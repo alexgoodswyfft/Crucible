@@ -17,6 +17,7 @@ root.Directives.Clear();
 root.Subcommands.Add(InitCommand.Create(args));
 root.Subcommands.Add(ValidateCommand.Create());
 root.Subcommands.Add(TemplateCommands.Create());
+root.Subcommands.Add(PreviewCommand.Create(args));
 var (service, createService) = ServiceCommands.Create(args);
 root.Subcommands.Add(service);
 

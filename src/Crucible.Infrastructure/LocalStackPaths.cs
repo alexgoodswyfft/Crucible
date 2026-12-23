@@ -8,6 +8,8 @@ namespace Crucible.Infrastructure;
 
 internal sealed record LocalStackPaths(string Name, string State, string Root, string Backend, string Settings, string PulumiHome)
 {
+    public string Checkpoint => Path.Combine(this.Backend, ".pulumi", "stacks", LocalAutomationStacks.Project, this.Name + ".json");
+
     public static LocalStackPaths For(string workspace, string name)
     {
         var realWorkspace = Resolve(workspace, true);

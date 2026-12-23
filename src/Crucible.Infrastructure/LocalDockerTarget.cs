@@ -9,7 +9,8 @@ internal static class LocalDockerTarget
     public static async Task<(string Context, string Endpoint)> ResolveAsync(CancellationToken cancellationToken)
     {
         foreach (var variable in new[] { "DOCKER_HOST", "DOCKER_TLS", "DOCKER_TLS_VERIFY", "DOCKER_CERT_PATH",
-                     "BUILDX_BUILDER", "BUILDX_CONFIG", "BUILDKIT_HOST", "DOCKER_API_VERSION" })
+                     "BUILDX_BUILDER", "BUILDX_CONFIG", "BUILDKIT_HOST", "DOCKER_API_VERSION", "DOCKER_CA_MATERIAL",
+                     "DOCKER_CERT_MATERIAL", "DOCKER_KEY_MATERIAL" })
         {
             if (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable(variable)))
             {

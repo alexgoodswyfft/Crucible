@@ -1,6 +1,6 @@
 # Crucible
 
-Crucible is a local-first internal developer platform in early development. Use its CLI to initialize a workspace, discover the built-in ASP.NET Core API template, create a service and validate its manifest. The generated API builds, tests and runs directly with .NET. Local Docker provisioning and teardown are planned for [M2](ROADMAP.md#milestones).
+Crucible is a local-first internal developer platform in early development. Use its CLI to initialize a workspace, discover the built-in ASP.NET Core API template, create a service and validate its manifest. The generated API builds, tests and runs directly with .NET. Crucible can preview a fresh local Docker deployment for one named API. Apply and teardown are further steps in [M2](ROADMAP.md#milestones).
 
 ## Project direction
 
@@ -65,6 +65,16 @@ curl -i --max-time 5 "http://127.0.0.1:5080/greet"
 
 The first request returns HTTP 200 with `{"message":"Hello, Ada!"}`. The missing name in the second request returns HTTP 400 with `{"error":"name must contain 1-80 characters"}`. Press Ctrl+C in the first terminal to stop the API.
 
+### Preview a local Docker deployment
+
+From the repository root after creating the API, run:
+
+```sh
+dotnet run --project src/Crucible.Cli --configuration Release --no-build -- preview catalog-api --workspace "$workspace"
+```
+
+Use the [local Automation setup](docs/local-automation.md) to install Pulumi and the Docker plugin. Preview shows the planned image and container, the selected local engine and the intent to publish container port 8080 to a Docker-assigned port on IPv4 loopback. The build and binding are deferred until deployment. Preview cannot confirm a successful build or a reachable API.
+
 ## Quality checks
 
 From the repository root after the Release build, run `dotnet test --solution Crucible.slnx --configuration Release --no-build`. The xUnit v3 suite uses Microsoft.Testing.Platform and includes the full walkthrough in an isolated workspace with an automatically assigned loopback port.
@@ -93,6 +103,6 @@ The [workflow contract](docs/agent-workflows.md#authority-and-approval) defines 
 | `src/Crucible.Infrastructure` | [Isolated local Pulumi Automation](docs/local-automation.md) and Docker target verification |
 | `tests/Crucible.Core.Tests` | Core, CLI process and end-to-end API tests |
 
-The CLI references Core so future interfaces can reuse application logic. Add infrastructure and template projects when their first working vertical slice requires them.
+The CLI composes the local Docker preview with Core. Core owns service selection and application logic independent of the CLI and providers.
 
 The exact SDK pin keeps developer and CI toolchains aligned. `Directory.Packages.props` centralizes package versions, and `Directory.Build.props` shares target framework and compiler defaults.
