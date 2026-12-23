@@ -3,7 +3,9 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Crucible.Core.Tests" />
     <ProjectReference Include="../Crucible.Core/Crucible.Core.csproj" />
+    <EmbeddedResource Include="Docker/v1/Dockerfile" WithCulture="false" LogicalName="Crucible.Infrastructure.Docker.v1.Dockerfile" />
     <PackageReference Include="Pulumi.Automation" />
     <PackageReference Include="Pulumi.Docker" />
     <PackageReference Include="Meziantou.Framework.Win32.CredentialManager" />
