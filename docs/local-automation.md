@@ -71,6 +71,9 @@ state directory even though its ordinary metadata can be readable.
 Preview retains no deployed resource IDs or workload history. It deletes its
 temporary staged context on success, failure and observed cancellation. A
 forcibly terminated process can leave staged files in the private state directory.
+Cancellation during first-time stack initialization can leave incomplete private
+state or a native credential. Use the reported stack ID to identify the
+retained state and original credential before retrying.
 
 Renaming or moving to a different canonical workspace path changes the stack
 identity. File-backed lookup cannot recover the old identity from the moved

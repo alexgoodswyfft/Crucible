@@ -37,6 +37,7 @@ public static class LocalAutomationStacks
         Func<WorkspaceStack, LocalStackPaths, VerifiedDockerTarget, CancellationToken, Task<TResult>> operation,
         CancellationToken cancellationToken)
     {
+        string? initializingStack = null;
         try
         {
             var invocationDirectory = Directory.GetCurrentDirectory();
@@ -82,6 +83,11 @@ public static class LocalAutomationStacks
             var enginePath = Path.Combine(paths.Root, "docker-engine");
             if (!create)
             {
+                if (LocalStackPaths.TryGetAttributes(enginePath) is null)
+                {
+                    throw new LocalStackException($"Stack {paths.Name} has no recorded Docker engine. Investigate incomplete private state and the original credential before retrying.");
+                }
+
                 LocalStackPaths.RequireOrdinaryFile(enginePath);
                 var recorded = await File.ReadAllTextAsync(enginePath, cancellationToken).ConfigureAwait(false);
                 if (!engineId.Equals(recorded, StringComparison.Ordinal))
@@ -94,6 +100,8 @@ public static class LocalAutomationStacks
                 LocalStackPaths.RequireOrdinaryFile(paths.Checkpoint);
             }
 
+            cancellationToken.ThrowIfCancellationRequested();
+            initializingStack = create && mode == OpenMode.CreateOrReopen ? paths.Name : null;
             var passphrase = explicitCredential ?? await StackCredential.ResolveAsync(paths, realWorkspace, null, create,
                 cancellationToken).ConfigureAwait(false);
             LocalStackPaths.CreatePrivateDirectory(paths.PulumiHome);
@@ -142,9 +150,16 @@ public static class LocalAutomationStacks
             if (create)
             {
                 await File.WriteAllTextAsync(enginePath, engineId, cancellationToken).ConfigureAwait(false);
+                initializingStack = null;
             }
 
             return await operation(stack, paths, new(docker.Context, docker.Endpoint, engineId), cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (initializingStack is not null && (ex is OperationCanceledException || cancellationToken.IsCancellationRequested))
+        {
+            throw new WorkspaceException("CRU-CANCELLED", "local stack",
+                $"initialization of {initializingStack} was cancelled and may have retained private state or a credential",
+                "investigate this stack's private state and original credential before retrying.");
         }
         catch (CommandException)
         {

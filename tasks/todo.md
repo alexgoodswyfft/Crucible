@@ -1375,3 +1375,35 @@ semantics, or when M3 adds updates and recovery.
 Independent review, draft publication, hosted checks, merge and ticket
 acceptance remain ahead of this local implementation handoff. The evidence
 above is prepared for CRU-37 if a YouTrack update is authorized.
+
+### CRU-37 review fixes
+
+- Cancellation during new stack initialization retains recovery evidence under
+  the target lock. Exit 130 reports the safe stack ID and possible retained
+  state or credential. A subsequent attempt without a recorded Docker engine
+  reports incomplete state and directs the caller to investigate before retrying.
+- The public CLI directs a caller with a missing native credential to restore
+  the original entry in the platform credential store. The infrastructure
+  integration still accepts an explicit protected file for headless callers.
+
+The initialization probe paused Automation at `pulumi config set` after real
+stack creation. The CLI received Ctrl+C and returned 130 in 37 ms. The
+checkpoint and native credential existed, and the engine record had not been
+written. An uncanceled retry returned 1 with an incomplete-state diagnostic
+and left the checkpoint bytes identical. No Docker image or container event
+or fixture process remained. A separate CLI invocation with a complete
+checkpoint and a missing native credential returned 1 with the native-store
+guidance, preserved the checkpoint and left the credential absent. Both
+probes suppressed private paths and any credential values. The fixture
+removed the native entries it created.
+
+All configured quality checks passed again after these fixes. The Release
+build produced no warnings and the suite reported 258 passes and 21
+platform-dependent skips.
+
+The full live preview replay also passed on the revised build. Cancellation
+after the real provider-create event took 65 ms and permitted a successful
+retry with the same plan. The before/after Docker and source inventories
+still matched, with zero image or container events and no new staging
+residue. The CRU-35 protected-file and native-credential regression probe,
+including M1 GoldenPath without Docker or Pulumi on PATH, passed again.
