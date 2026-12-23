@@ -1044,3 +1044,188 @@ create retry after invalid credentials. The candidate addresses those cases.
 The independent final review, draft publication, hosted CI, merge and ticket
 acceptance are separate from this local evidence. YouTrack was read without
 issuing mutations.
+
+## CRU-36 managed Dockerfile and selected build inputs
+
+Source b82f134b85b79453e1db370d87f91bc558e1820b on feature/cru-36.
+CRU-36 is a Submitted M2 Task under CRU-32 and CRU-31. CRU-34 is Fixed
+and merged in PR #21. CRU-35 is Fixed and merged in PR #22. CRU-43 is
+Verified and records Alex's managed recipe, exact SDK and isolated
+context decision. Its inputs follow CRU-30's accepted generator contract.
+CRU-36 has no children and is required by CRU-37. Reuse these records.
+
+The infrastructure project owns the versioned recipe and a temporary
+context for one resolved API. Use the existing Core resolver and keep the
+API's service-relative layout. Stage the API project and eligible C#
+source, plus the service-root global.json, NuGet.Config,
+Directory.Build.props, Directory.Packages.props and .editorconfig needed
+for the generated build. Define the supported shape and refuse required
+inputs that cannot be safely used, including unsupported restore
+settings. A credential can also be written into supported source,
+so the build still requires trusted source.
+
+- [x] Read the live ticket, hierarchy, direct and transitive dependencies,
+  schema, accepted decisions, and merged source. Establish the isolated
+  worktree and scope before product edits.
+- [x] Package a managed multi-stage Dockerfile in Crucible.Infrastructure.
+  Pin readable build and ASP.NET runtime tags with immutable digests.
+  Download the official Linux SDK 10.0.116 archive for each supported
+  architecture, verify its pinned SHA-512 before extraction, reject
+  unsupported metadata or architectures, and check dotnet --version in
+  the staged service root. Restore the API project with its public NuGet
+  settings, publish in Release and copy only the published application
+  output to the runtime stage. Run as app and listen on container port
+  8080. Use the name-derived resolved project and assembly identity.
+- [x] Stage selected ordinary files outside the workspace without
+  modifying the source. Keep required files and parent directory entries
+  free of links, and refuse missing, mis-cased, linked, nonregular or otherwise
+  unsupported required inputs with an actionable diagnostic. Exclude
+  unrelated files, credentials, .env, tests, sibling services, build
+  outputs and any caller Dockerfile or ignore file. Keep the trusted
+  project and single-writer assumptions explicit. Clean only the owned
+  context after use and after partial failure or observed cancellation.
+- [x] Exercise the production staging entry point using actual default
+  and custom CLI scaffolds, including a hyphenated name and a sibling
+  service. Assert the complete relative path list and byte copies.
+  Seed unrelated files, synthetic credentials, build outputs and links.
+  Cover rejected required inputs, source preservation by inventory and
+  hashes, success disposal, partial-write cleanup and cancellation.
+  Keep default solution tests independent of Docker.
+- [x] Run the separately authorized disposable Docker test on the
+  Windows host's verified local Docker Desktop Linux daemon. Record
+  context, daemon and builder identity, versions and initial inventories.
+  Check that the unique test labels, tag and container name are unused. Build
+  directly from the staged synthetic context for the native supported
+  Linux architecture. Record the successful exact SDK and publish
+  output, image ID, runtime user and configuration. Run only that image
+  on a dynamically assigned IPv4 loopback port and inspect the expected
+  /greet response. Exercise a deliberately broken build, incorrect SDK
+  checksum failing before extraction, and cancellation of an in-progress
+  build. Faults use only disposable fixtures and scoped commands.
+- [x] During cleanup, verify and remove only the owned container by
+  exact ID and exact test tags after matching their image IDs and owner
+  evidence. Check daemon identity again and report resource absence,
+  preserved initial resources, base images and shared cache retained,
+  stage and fixture cleanup, and any residue or unknown outcomes. No
+  registry push, prune, or global Docker settings change is in scope.
+- [x] Document base image identities, archive and NuGet download needs,
+  supported SDKs, architectures, source edits and limitations. Keep
+  service creation, generated assets, manifest schema, CLI lifecycle
+  commands and Pulumi provider behavior outside this scope.
+- [x] Run the [quality checks](../docs/quality.md#install-and-check).
+  Record exact commands, revisions, versions, exits, applicable logs and
+  safe diagnostics for each criterion.
+- [ ] Have an independent agent review the verified delta before a fresh
+  agent opens the requested draft.
+
+### CRU-36 review
+
+Planning confirmed the delivery dependencies and the separate disposable
+Docker verification authorization. The implementation is limited to
+infrastructure staging, the versioned recipe, tests and documentation.
+Selecting files from the template layout limits accidental context transfer
+and requires updates when the supported template adds inputs. The build
+installs the exact SDK separately from its base image. This supports the
+scaffold's disabled roll-forward and requires explicit archive and base
+image pin maintenance. Revisit the selection for new input types, the pins
+for train and patch upgrades, and the download and checksum cases when
+adding an architecture. [Managed API build context](../docs/managed-api-build.md)
+
+### CRU-36 implementation and evidence
+
+Author verification ran on Windows x64 with SDK 10.0.116, PowerShell 7.7.0,
+Node 24.14.0, npm 11.11.1 and Git 2.53.0.windows.1. The Docker Desktop Linux
+amd64 daemon used client and engine 29.10.1, Buildx 0.39.0 and BuildKit
+0.35.1. The logs and disposable harness are in ignored `artifacts/cru-36`.
+
+- The filtered infrastructure suite staged default and custom CLI
+  scaffolds with a second registered service. It asserted the full
+  file inventory, byte copies, context disposal and unchanged source.
+  It rejected missing, mis-cased and directory settings, an unsupported
+  SDK, a credential-bearing restore file, a hard-linked input, staging
+  inside the workspace and a canceled request. Nine passed and two
+  skipped on Windows. FIFO and symbolic-link tests require a suitable
+  filesystem or host. The Linux runtime build used the Windows stager.
+- The authorized probe captured full Docker image, container, network and
+  volume inventories before and after. Its unique owner label and tag were
+  absent before testing on Docker engine
+  `3d78713a-0902-44fc-9367-cdc387efb277` with the local `docker` driver.
+  `docker --context desktop-linux buildx build --builder desktop-linux --platform linux/amd64 --progress plain --load --tag <owned-tag> --label <owner> <staged-context> --no-cache-filter sdk,build`
+  exited 0. The output showed the archive check succeeded and selected
+  SDK 10.0.116. The local build produced image
+  `sha256:e614780e56d7dde41232ce72b61922a790fcc84294c44e9185e305aa94a74566`.
+  `docker run --detach --name <owned-name> --label <owner> --publish 127.0.0.1::8080 <image-id>`
+  exited 0. Container
+  `c3f3c62c1dce6f96eea0cea169558483e80363abaa736493db39607912541ef3`
+  reported ASP.NET Core 10.0.16, user `app` with UID 1654, and HTTP 200 with
+  `{"message":"Hello, Ada!"}` from `/greet?name=Ada` on the assigned IPv4
+  loopback port.
+- The scoped Buildx command exited 1 for deliberately invalid source
+  with compiler diagnostic CS1029. It exited 1 for a bad archive checksum
+  with `dotnet-sdk.tar.gz: FAILED` before extraction. The probe canceled
+  a third build after observing its active step, and the Docker client
+  exited -1. The failure and cancellation contexts were disposed.
+  No negative image tag was created. The probe matched the successful
+  image and container to the recorded IDs and owner label, then stopped
+  and removed that container by ID and removed only
+  `crucible/cru36-proof:594515e1acde4592bd2b8a73db24146f` with
+  `docker image rm --no-prune`. The cleanup commands exited 0.
+  Post-cleanup inspection reported the owned tag and container absent.
+  Inventories agreed, and all test staging and fixture directories were
+  absent. The workspace file and path hashes agreed. There was no push,
+  and the shared build cache was retained.
+- The recipe declares Linux arm64 support with the official archive pin
+  and manifest entries. The live run exercised Linux amd64. macOS host
+  staging was not exercised. The current contract assumes trusted
+  source and a stable checkout while copying.
+
+| Command | Observed result |
+| --- | --- |
+| `npm ci --ignore-scripts` | Exit 0 with the four documented low-severity development-tool advisories |
+| `dotnet restore Crucible.slnx -p:Configuration=Release` | Exit 0 |
+| `dotnet format Crucible.slnx --verify-no-changes --no-restore` | Exit 0 |
+| `npm run lint` | Exit 0 for Markdown, YAML and Actions |
+| `dotnet build Crucible.slnx --configuration Release --no-restore` | Exit 0, zero warnings and errors |
+| `dotnet test --solution Crucible.slnx --configuration Release --no-build` | Exit 0, 235 passed, 21 platform skips, zero failed |
+| `dotnet test --solution Crucible.slnx --configuration Release --no-build -- --filter-class Crucible.Core.Tests.LocalApiBuildContextTests --minimum-expected-tests 9` | Exit 0, 9 passed, 2 platform skips, zero failed |
+| `dotnet run --file artifacts/cru-36/BuildProbe.cs` | Exit 0 for the real Docker build, negative cases and owned cleanup |
+| `git diff --check` | Exit 0 |
+
+### CRU-36 review follow-up
+
+- [x] Exclude C# source and source directories marked Hidden on Windows.
+  Verify both exclusions on a disposable scaffold.
+- [x] Preserve the staging failure or cancellation if cleanup fails.
+  Report the cleanup failure and the retained context path. Verify with
+  an open handle that prevents deleting an owned staged file on Windows.
+- [x] Document BuildKit's role in setting the target architecture and
+  rerun the local quality gates and disposable Docker probe.
+- [ ] Re-review the updated candidate before draft publication.
+
+The review reproduced the Windows Hidden attribute issue and identified a
+second failure path where an exception from directory removal could hide the
+staging error. The Windows tests confirmed that the hidden file and subtree
+were excluded and that an actual locked file produced the retained staging
+path, the cleanup error and the original failure. When the original failure
+was a cancellation, the result kept the cancellation type and token. After
+closing the test handle, retrying disposal removed the owned directory.
+
+The same seven quality commands in the table passed after the follow-up.
+The Release build reported zero warnings and errors. The solution suite
+passed 238 and skipped 21. The filtered suite with
+`--minimum-expected-tests 12` passed 12 and skipped two.
+
+The scoped Docker command was repeated through
+`dotnet run --file artifacts/cru-36/BuildProbe.cs` and exited 0. It selected
+SDK 10.0.116, served HTTP 200 as UID 1654, rejected broken source and a
+wrong SDK checksum, and observed cancellation during an active build. The
+probe matched image
+`sha256:cbb739c2ea329d55534f23a4cc08ec982a0ce42e8fde84a7fe71f0f3d80b5011`
+and container
+`7438e829d2f03611590030ebdbb9c4b22ff7d631e4997d070d0f04c46efa0f49`
+to their owner before removing the container and exact tag
+`crucible/cru36-proof:cb50ef738ea24abc9d3e13c3f8b92cd3`. The probe verified
+cleanup, matching initial and final inventories, and unchanged source hashes.
+Exact commands and exits are in ignored `artifacts/cru-36/docker-probe-remediated.log`.
+
+Draft publication, hosted CI, merge and YouTrack acceptance are pending.

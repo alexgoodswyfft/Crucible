@@ -7,6 +7,7 @@
     <PackageReference Include="xunit.v3.mtp-v2" />
     <PackageReference Include="Microsoft.Testing.Platform" />
     <ProjectReference Include="../../src/Crucible.Core/Crucible.Core.csproj" />
+    <ProjectReference Include="../../src/Crucible.Infrastructure/Crucible.Infrastructure.csproj" />
     <ProjectReference Include="../../src/Crucible.Cli/Crucible.Cli.csproj" ReferenceOutputAssembly="false" OutputItemType="CrucibleCli" />
   </ItemGroup>
   <Target Name="CopyCliForProcessTests" AfterTargets="CopyFilesToOutputDirectory">
