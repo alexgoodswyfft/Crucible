@@ -9,20 +9,35 @@ namespace Crucible.Infrastructure;
 
 public static class LocalAutomationStacks
 {
-    private const string Project = "crucible-local";
+    internal const string Project = "crucible-local";
     private const string CliVersion = "3.282.0";
     private const string CheckKey = "crucible-local:credential-check";
     private const string CheckValue = "crucible";
 
     public static Task<LocalStackPreview> CreateAndPreviewAsync(string workspace, string service, string? passphraseFile = null,
-        CancellationToken cancellationToken = default) => PreviewAsync(workspace, service, passphraseFile, true, cancellationToken);
+        CancellationToken cancellationToken = default) => PreviewEmptyAsync(workspace, service, passphraseFile, OpenMode.Create, cancellationToken);
 
     public static Task<LocalStackPreview> ReopenAndPreviewAsync(string workspace, string service, string? passphraseFile = null,
-        CancellationToken cancellationToken = default) => PreviewAsync(workspace, service, passphraseFile, false, cancellationToken);
+        CancellationToken cancellationToken = default) => PreviewEmptyAsync(workspace, service, passphraseFile, OpenMode.Reopen, cancellationToken);
 
-    private static async Task<LocalStackPreview> PreviewAsync(string workspace, string service, string? passphraseFile, bool create,
+    internal static Task<TResult> WithPreviewStackAsync<TResult>(string workspace, string service, string? passphraseFile,
+        Func<WorkspaceStack, LocalStackPaths, VerifiedDockerTarget, CancellationToken, Task<TResult>> preview,
+        CancellationToken cancellationToken) =>
+        WithStackAsync(workspace, service, passphraseFile, OpenMode.CreateOrReopen, preview, cancellationToken);
+
+    private static Task<LocalStackPreview> PreviewEmptyAsync(string workspace, string service, string? passphraseFile,
+        OpenMode mode, CancellationToken cancellationToken) =>
+        WithStackAsync(workspace, service, passphraseFile, mode, async (stack, paths, docker, token) =>
+        {
+            await stack.PreviewAsync(new PreviewOptions { Program = PulumiFn.Create(static () => { }) }, token).ConfigureAwait(false);
+            return new LocalStackPreview(paths.Name, paths.Backend, docker.Engine, CliVersion);
+        }, cancellationToken);
+
+    private static async Task<TResult> WithStackAsync<TResult>(string workspace, string service, string? passphraseFile, OpenMode mode,
+        Func<WorkspaceStack, LocalStackPaths, VerifiedDockerTarget, CancellationToken, Task<TResult>> operation,
         CancellationToken cancellationToken)
     {
+        string? initializingStack = null;
         try
         {
             var invocationDirectory = Directory.GetCurrentDirectory();
@@ -36,60 +51,17 @@ public static class LocalAutomationStacks
                 LocalStackPaths.RejectLinkedEntries(paths.PulumiHome, cancellationToken);
             }
 
-            var previous = LocalStackPaths.TryGetAttributes(paths.Root);
-            if (!create && previous is null)
+            if (mode == OpenMode.Reopen && LocalStackPaths.TryGetAttributes(paths.Root) is null)
             {
                 throw new LocalStackException("No existing stack was found for this canonical workspace and service.");
-            }
-
-            if (previous is not null)
-            {
-                LocalStackPaths.RejectLinkedEntries(paths.Root, cancellationToken);
-                if (create && Directory.EnumerateFileSystemEntries(paths.Root).Any(path => Path.GetFileName(path) != "operation.lock"))
-                {
-                    throw new LocalStackException("This stack already has local metadata. Reopen it or investigate incomplete state.");
-                }
             }
 
             var docker = await LocalDockerTarget.ResolveAsync(cancellationToken).ConfigureAwait(false);
             var cli = await CheckPulumiVersionAsync(cancellationToken).ConfigureAwait(false);
             (string Key, string Value)? explicitCredential = passphraseFile is null ? null
-                : await StackCredential.ResolveAsync(paths, realWorkspace, passphraseFile, create, cancellationToken).ConfigureAwait(false);
+                : await StackCredential.ResolveAsync(paths, realWorkspace, passphraseFile, false, cancellationToken).ConfigureAwait(false);
+
             LocalStackPaths.CreatePrivateDirectory(paths.State);
-            var tools = Path.Combine(paths.State, "tools");
-            LocalStackPaths.RequireOrdinaryDirectoryIfPresent(tools);
-            LocalStackPaths.CreatePrivateDirectory(tools);
-            var check = Path.Combine(tools, Guid.NewGuid().ToString("N"));
-
-            string engineId;
-            LocalStackPaths.CreatePrivateDirectory(check);
-            try
-            {
-                engineId = await LocalDockerTarget.VerifyDaemonAsync(docker.Context, docker.Endpoint, check, cancellationToken)
-                    .ConfigureAwait(false);
-            }
-            finally
-            {
-                Directory.Delete(check, recursive: true);
-            }
-
-            var enginePath = Path.Combine(paths.Root, "docker-engine");
-            if (!create)
-            {
-                LocalStackPaths.RequireOrdinaryFile(enginePath);
-                var recorded = await File.ReadAllTextAsync(enginePath, cancellationToken).ConfigureAwait(false);
-                if (!engineId.Equals(recorded, StringComparison.Ordinal))
-                {
-                    throw new LocalStackException("The selected Docker engine differs from the engine recorded for this stack.");
-                }
-
-                var settings = Path.Combine(paths.Settings, $"Pulumi.{paths.Name}.yaml");
-                LocalStackPaths.RequireOrdinaryFile(settings);
-                LocalStackPaths.RequireOrdinaryFile(Path.Combine(paths.Settings, "Pulumi.yaml"));
-                var checkpoint = Path.Combine(paths.Backend, ".pulumi", "stacks", Project, paths.Name + ".json");
-                LocalStackPaths.RequireOrdinaryFile(checkpoint);
-            }
-
             LocalStackPaths.CreatePrivateDirectory(Path.GetDirectoryName(paths.Root)!);
             LocalStackPaths.CreatePrivateDirectory(paths.Root);
             var lockPath = Path.Combine(paths.Root, "operation.lock");
@@ -98,12 +70,38 @@ public static class LocalAutomationStacks
                 LocalStackPaths.RequireOrdinaryFile(lockPath);
             }
 
-            using var operation = new FileStream(lockPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
-            if (create && Directory.EnumerateFileSystemEntries(paths.Root).Any(path => path != lockPath))
+            using var operationLock = new FileStream(lockPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+            LocalStackPaths.RejectLinkedEntries(paths.Root, cancellationToken);
+            var metadata = Directory.EnumerateFileSystemEntries(paths.Root).Any(path => path != lockPath);
+            var create = mode == OpenMode.Create || (mode == OpenMode.CreateOrReopen && !metadata);
+            if (create && metadata)
             {
                 throw new LocalStackException("This stack already has local metadata. Reopen it or investigate incomplete state.");
             }
 
+            var engineId = await CheckDockerDaemonAsync(paths, docker.Context, docker.Endpoint, cancellationToken).ConfigureAwait(false);
+            var enginePath = Path.Combine(paths.Root, "docker-engine");
+            if (!create)
+            {
+                if (LocalStackPaths.TryGetAttributes(enginePath) is null)
+                {
+                    throw new LocalStackException($"Stack {paths.Name} has no recorded Docker engine. Investigate incomplete private state and the original credential before retrying.");
+                }
+
+                LocalStackPaths.RequireOrdinaryFile(enginePath);
+                var recorded = await File.ReadAllTextAsync(enginePath, cancellationToken).ConfigureAwait(false);
+                if (!engineId.Equals(recorded, StringComparison.Ordinal))
+                {
+                    throw new LocalStackException("The selected Docker engine differs from the engine recorded for this stack.");
+                }
+
+                LocalStackPaths.RequireOrdinaryFile(Path.Combine(paths.Settings, $"Pulumi.{paths.Name}.yaml"));
+                LocalStackPaths.RequireOrdinaryFile(Path.Combine(paths.Settings, "Pulumi.yaml"));
+                LocalStackPaths.RequireOrdinaryFile(paths.Checkpoint);
+            }
+
+            cancellationToken.ThrowIfCancellationRequested();
+            initializingStack = create && mode == OpenMode.CreateOrReopen ? paths.Name : null;
             var passphrase = explicitCredential ?? await StackCredential.ResolveAsync(paths, realWorkspace, null, create,
                 cancellationToken).ConfigureAwait(false);
             LocalStackPaths.CreatePrivateDirectory(paths.PulumiHome);
@@ -119,7 +117,6 @@ public static class LocalAutomationStacks
                 {
                     Backend = new ProjectBackend { Url = backendUri }
                 },
-                Program = PulumiFn.Create(static () => { }),
                 SecretsProvider = "passphrase",
                 EnvironmentVariables = new Dictionary<string, string?>
                 {
@@ -128,6 +125,8 @@ public static class LocalAutomationStacks
                     ["PULUMI_DISABLE_AUTOMATIC_PLUGIN_ACQUISITION"] = "true",
                     ["PULUMI_IGNORE_AMBIENT_PLUGINS"] = "true",
                     ["PULUMI_DISABLE_TELEMETRY"] = "true",
+                    // The explicit provider host is the verified endpoint. Prevent a context override in the provider process.
+                    ["DOCKER_CONTEXT"] = "",
                     [passphrase.Key] = passphrase.Value
                 }
             };
@@ -148,22 +147,54 @@ public static class LocalAutomationStacks
                 throw new LocalStackException("The stack's credential check could not be validated.");
             }
 
-            await stack.PreviewAsync(cancellationToken: cancellationToken).ConfigureAwait(false);
             if (create)
             {
                 await File.WriteAllTextAsync(enginePath, engineId, cancellationToken).ConfigureAwait(false);
+                initializingStack = null;
             }
 
-            return new LocalStackPreview(paths.Name, paths.Backend, engineId, cli.Version!.ToString());
+            return await operation(stack, paths, new(docker.Context, docker.Endpoint, engineId), cancellationToken).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (initializingStack is not null && (ex is OperationCanceledException || cancellationToken.IsCancellationRequested))
+        {
+            throw new WorkspaceException("CRU-CANCELLED", "local stack",
+                $"initialization of {initializingStack} was cancelled and may have retained private state or a credential",
+                "investigate this stack's private state and original credential before retrying.");
         }
         catch (CommandException)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             throw new LocalStackException("Pulumi could not open or preview the local stack. Check the backend, stack metadata and original passphrase.");
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
             throw new LocalStackException("Local stack state, settings or credentials are inaccessible, unsupported, or already in use.");
         }
+    }
+
+    private static async Task<string> CheckDockerDaemonAsync(LocalStackPaths paths, string context, string endpoint,
+        CancellationToken cancellationToken)
+    {
+        var tools = Path.Combine(paths.State, "tools");
+        LocalStackPaths.RequireOrdinaryDirectoryIfPresent(tools);
+        LocalStackPaths.CreatePrivateDirectory(tools);
+        var check = Path.Combine(tools, Guid.NewGuid().ToString("N"));
+        LocalStackPaths.CreatePrivateDirectory(check);
+        try
+        {
+            return await LocalDockerTarget.VerifyDaemonAsync(context, endpoint, check, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            Directory.Delete(check, recursive: true);
+        }
+    }
+
+    private enum OpenMode
+    {
+        Create,
+        Reopen,
+        CreateOrReopen
     }
 
     private static void RejectPulumiOverrides()

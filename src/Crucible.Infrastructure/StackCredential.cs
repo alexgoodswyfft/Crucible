@@ -104,7 +104,7 @@ internal static partial class StackCredential
     private static string NewSecret() => Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(32));
 
     private static LocalStackException CredentialUnavailable() =>
-        new("The native credential for this stack is unavailable. Restore its original credential or explicitly supply its protected passphrase file.");
+        new("The native credential for this stack is unavailable. Check access to your platform credential store and restore the original entry for an existing stack.");
 
     [System.Runtime.Versioning.SupportedOSPlatform("windows")]
     private static void VerifyWindowsProtection(string file)
