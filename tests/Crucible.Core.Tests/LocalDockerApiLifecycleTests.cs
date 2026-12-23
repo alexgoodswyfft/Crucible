@@ -63,7 +63,9 @@ public sealed class LocalDockerApiLifecycleTests
         LocalDeploymentDocker.RequireKnownInventory(matchingContainers, matchingTags, target, recorded);
         LocalDeploymentDocker.RequireKnownInventory(noMatches, matchingTags, target, recorded);
         Assert.Throws<LocalStackException>(() => LocalDeploymentDocker.RequireKnownInventory(matchingContainers, noMatches, target, unrecorded));
-        Assert.Throws<LocalStackException>(() => LocalDeploymentDocker.RequireKnownInventory(noMatches, matchingTags, target, unrecorded));
+        var conflictingTag = Assert.Throws<LocalStackException>(() =>
+            LocalDeploymentDocker.RequireKnownInventory(noMatches, matchingTags, target, unrecorded));
+        Assert.Contains(target.ImageName, conflictingTag.Message, StringComparison.Ordinal);
         Assert.Throws<LocalStackException>(() => LocalDeploymentDocker.RequireKnownInventory(
             new HashSet<string>([new string('c', 64)], StringComparer.Ordinal), matchingTags, target, recorded));
         Assert.Throws<LocalStackException>(() => LocalDeploymentDocker.RequireKnownInventory(

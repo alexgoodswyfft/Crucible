@@ -1513,14 +1513,27 @@ The parent Feature and Epic do not gate this Task.
   against the candidate revision, and map observed evidence to every
   ticket criterion. Store raw logs under ignored artifacts and keep
   portable, sanitized evidence here.
-- [ ] Hand the verified candidate to a fresh reviewer and address
-  actionable findings. A separate agent opens and verifies the
-  authorized draft PR. Record review, hosted CI, merge and YouTrack
-  acceptance separately. Prepare ticket evidence for handoff.
+- [x] Hand the verified candidate to a fresh reviewer and address
+  actionable findings. Prepare ticket evidence for handoff.
+- [ ] Have a separate agent open and verify the authorized draft PR.
+  Record review, hosted CI, merge and YouTrack acceptance separately.
+
+### CRU-38 teardown reporting follow-up checklist
+
+- [x] Confirm the independent review finding and the ticket's requirement
+  to report possible remaining resources. Use `dd9bd30` as the starting
+  revision and retain the accepted ownership and teardown boundaries.
+- [x] Name the exact conflicting tag and expected checkpoint targets.
+  Describe last verified absence and possible remaining resources on
+  cancellation using only validated identities and existing checks.
+  Preserve cancellation exit 130, ownership evidence and Docker and
+  Pulumi mutation behavior.
+- [x] Rerun all quality gates and replay the test-owned Docker fixture.
+  Check both diagnostics against direct inventory and record results.
 
 ### CRU-38 review and evidence
 
-The Release candidate uses base
+The first Release candidate uses base
 `a91df42eed41b168e7f7e29330dab2442f072794`. The probe loaded
 `Crucible.Infrastructure.dll` with SHA-256
 `7E2017A42FC3653D848AEF344AF83C5E0DB71EA1841ABA0FD058C159D172F303`.
@@ -1579,6 +1592,52 @@ and tag verification if the provider changes its deletion behavior or when
 M3 adds recovery or concurrent operations. Investigate missing or conflicting ownership evidence before retrying an
 uncertain teardown.
 
-The local implementation and verification are ready for independent review.
+### CRU-38 teardown reporting review
+
+Independent review of `dd9bd30e11d20501c84993a3cf9257803fa140c0`
+found one acceptance gap. The canceled teardown left its exact tag, but
+the diagnostic gave no resource identity. The exact tag conflict also
+omitted its name. Teardown now identifies the expected targets for a
+conflicting ownership checkpoint and names the tag in an exact conflict.
+Cancellation reports the latest verified absence and marks other known
+targets as possibly remaining. The status comes from checks already in
+the teardown sequence. The regression assertion covers the exact tag
+when Docker finds it before an image ID has been recorded.
+
+All repository quality commands listed above passed on the follow-up
+candidate. The Release build produced zero warnings or errors. Solution
+tests passed 275 cases with 21 platform skips, including the M1 golden
+path among the passing cases. The first follow-up build stopped on
+CA1068. Moving the cancellation token to the end of the callback method
+signature cleared the diagnostic with the analyzer policy in force.
+
+The probe replay from `dd9bd30` plus this follow-up loaded Release
+`Crucible.Infrastructure.dll` SHA-256
+`1C9A261AAA0CC60C0F14AA65C9C32951C1D86E19BCC703B8F2DF968F9C7E83EE`.
+`dotnet build artifacts/cru-38/probe/Cru38LifecycleProbe.csproj --configuration Release --no-dependencies --no-restore`
+and `pwsh -NoProfile -File artifacts/cru-38/Test-OwnedLifecycle.ps1`
+exited 0. All 12 recorded product and test source fingerprints matched
+the follow-up tree. The exact subprocess commands and Docker inventory
+snapshots are under ignored `artifacts/cru-38/run-71c4dffb2bf`.
+
+- Destroy with the conflicting tag
+  `crucible/cru38-71c4dffb2bf-main:17f5b90232724f4ca1aa99f99cc936a2`
+  exited 1 and identified it in the ownership diagnostic. The Docker
+  inventory and checkpoint stayed intact.
+- Destroy interrupted at tag removal exited 130 in 5.96 seconds. It
+  reported container `crucible-17f5b90232724f4ca1aa99f99cc936a2` as confirmed
+  absent and the exact application tag as possibly remaining. Docker
+  confirmed the container was absent and the tag was present. The
+  checkpoint was empty and both deployment records remained. Apply then
+  exited 1 before Pulumi up. Explicit destroy from a fresh process
+  exited 0 and verified removal before retiring the deployment records.
+- Both diagnostics contained only the expected safe resource identifiers.
+  The fixture checked that its private path stayed out of the messages.
+- The replay also confirmed dynamic loopback ports 32778 and 32779,
+  teardown from a new process with no service source, foreign alias and
+  shared-base preservation, and automatic cleanup of the image-only
+  failure. Final Docker inventory matched all 12 starting rows. The
+  fixture removed its private state, credential file, containers and tags.
+
 Draft publication, hosted checks, merge and YouTrack acceptance are later
-stages. The evidence above is prepared for CRU-38.
+stages.

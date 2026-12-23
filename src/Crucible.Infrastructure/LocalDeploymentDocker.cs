@@ -32,7 +32,7 @@ internal sealed class LocalDeploymentDocker(VerifiedDockerTarget docker, string 
                 "{{json .Id}},{{json .Config.Labels}}", cancellationToken).ConfigureAwait(false);
             if (image.RootElement[0].GetString() != ownership.ImageId || !HasLabels(image.RootElement[1], target))
             {
-                throw Conflict();
+                throw TagConflict(target);
             }
         }
 
@@ -46,7 +46,7 @@ internal sealed class LocalDeploymentDocker(VerifiedDockerTarget docker, string 
             if (data[0].GetString() != ownership.ContainerId || data[1].GetString() != "/" + target.ContainerName ||
                 data[2].GetString() != ownership.ImageId || !HasLabels(data[3], target))
             {
-                throw Conflict();
+                throw new LocalStackException($"Docker container {target.ContainerName} does not match the recorded IDs, name or owner labels. Investigate the container before retrying cleanup.");
             }
 
             if (requireBinding && data[4].ValueKind == JsonValueKind.True)
@@ -59,10 +59,11 @@ internal sealed class LocalDeploymentDocker(VerifiedDockerTarget docker, string 
     }
 
     public async Task RemoveTagAsync(LocalDeploymentTarget target, LocalDeploymentOwnership ownership,
-        CancellationToken cancellationToken)
+        Action<bool, bool> reportInventory, CancellationToken cancellationToken)
     {
         // Recheck the exact tag after Pulumi has finished and immediately before changing it.
         var (hasContainer, hasTag, _) = await this.VerifyAsync(target, ownership, false, cancellationToken).ConfigureAwait(false);
+        reportInventory(hasContainer, hasTag);
         if (hasContainer)
         {
             throw new LocalStackException($"Docker still reports the owned container {ownership.ContainerId}. Inspect the retained stack before retrying.");
@@ -83,8 +84,12 @@ internal sealed class LocalDeploymentDocker(VerifiedDockerTarget docker, string 
     internal static void RequireKnownInventory(IReadOnlySet<string> containers, IReadOnlySet<string> tags,
         LocalDeploymentTarget target, LocalDeploymentOwnership ownership)
     {
-        if (containers.Any(id => id != ownership.ContainerId) ||
-            tags.Any(tag => tag != target.ImageName || ownership.ImageId is null))
+        if (ownership.ImageId is null && tags.Contains(target.ImageName))
+        {
+            throw TagConflict(target);
+        }
+
+        if (containers.Any(id => id != ownership.ContainerId) || tags.Any(tag => tag != target.ImageName))
         {
             throw Conflict();
         }
@@ -169,4 +174,7 @@ internal sealed class LocalDeploymentDocker(VerifiedDockerTarget docker, string 
 
     private static LocalStackException Conflict() =>
         new("Docker resource IDs, names, or owner labels do not match the recorded deployment. Investigate the matching resources before retrying cleanup.");
+
+    private static LocalStackException TagConflict(LocalDeploymentTarget target) =>
+        new($"Docker tag {target.ImageName} does not match the recorded image ID or owner labels. Investigate the tag before retrying cleanup.");
 }

@@ -14,12 +14,13 @@ public sealed class LocalDockerApiLifecycle(string? passphraseFile = null)
 
     public async Task DestroyAsync(string workspace, string service, CancellationToken cancellationToken = default)
     {
+        var resources = " Docker resource status could not be confirmed.";
         try
         {
             await LocalAutomationStacks.WithDestroyStackAsync(workspace, service, passphraseFile,
                 async (stack, paths, docker, token) =>
                 {
-                    await DestroyOwnedAsync(stack, paths, docker, service, token).ConfigureAwait(false);
+                    await DestroyOwnedAsync(stack, paths, docker, service, status => resources = status, token).ConfigureAwait(false);
                     return true;
                 },
                 async (paths, docker, token) =>
@@ -31,7 +32,7 @@ public sealed class LocalDockerApiLifecycle(string? passphraseFile = null)
         catch (Exception ex) when (IsOperationalFailure(ex) && cancellationToken.IsCancellationRequested)
         {
             throw new WorkspaceException("CRU-CANCELLED", "local teardown", "teardown was cancelled",
-                "inspect the selected Docker engine and retained ownership evidence for possible remaining resources before retrying.");
+                $"inspect the selected Docker engine and retained ownership evidence before retrying.{resources}");
         }
     }
 
@@ -137,7 +138,7 @@ public sealed class LocalDockerApiLifecycle(string? passphraseFile = null)
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(45));
         try
         {
-            await DestroyOwnedAsync(stack, paths, docker, target.Service, timeout.Token).ConfigureAwait(false);
+            await DestroyOwnedAsync(stack, paths, docker, target.Service, null, timeout.Token).ConfigureAwait(false);
             return "Cleanup confirmed the deployment's Docker resources are absent.";
         }
         catch (Exception ex) when (IsOperationalFailure(ex))
@@ -148,24 +149,36 @@ public sealed class LocalDockerApiLifecycle(string? passphraseFile = null)
     }
 
     private static async Task DestroyOwnedAsync(WorkspaceStack stack, LocalStackPaths paths, VerifiedDockerTarget docker,
-        string service, CancellationToken cancellationToken)
+        string service, Action<string>? reportResources, CancellationToken cancellationToken)
     {
         var plannedId = await LocalDeploymentTarget.ReadIdAsync(paths, cancellationToken).ConfigureAwait(false);
+        var target = ReadTarget(plannedId);
         var retained = await LocalDeploymentOwnership.ReadAsync(paths, cancellationToken).ConfigureAwait(false);
+        target ??= ReadTarget(retained?.DeploymentId);
         using var state = await LocalDeploymentCheckpoint.ReadAsync(paths, cancellationToken).ConfigureAwait(false);
         var engine = new LocalDeploymentDocker(docker, paths.Name, service);
-        var id = plannedId ?? retained?.DeploymentId;
-        if (id is null)
+        if (target is null)
         {
             LocalDeploymentCheckpoint.RequireFresh(state.RootElement, stack.Name);
             await engine.RequireAbsentAsync(null, cancellationToken).ConfigureAwait(false);
             return;
         }
 
-        var target = new LocalDeploymentTarget(paths.Name, service, id);
-        var (checkpoint, requiresDestroy) = LocalDeploymentCheckpoint.ReadOwnership(state.RootElement, stack.Name, docker.Endpoint, target);
-        var ownership = retained is null ? checkpoint : retained.Merge(checkpoint);
-        await engine.VerifyAsync(target, ownership, false, cancellationToken).ConfigureAwait(false);
+        LocalDeploymentOwnership ownership;
+        bool requiresDestroy;
+        try
+        {
+            var result = LocalDeploymentCheckpoint.ReadOwnership(state.RootElement, stack.Name, docker.Endpoint, target);
+            requiresDestroy = result.RequiresDestroy;
+            ownership = retained is null ? result.Ownership : retained.Merge(result.Ownership);
+        }
+        catch (LocalStackException ex)
+        {
+            throw new LocalStackException(ex.Message + DescribeResources(target));
+        }
+
+        var (hadContainer, hadTag, _) = await engine.VerifyAsync(target, ownership, false, cancellationToken).ConfigureAwait(false);
+        reportResources?.Invoke(DescribeResources(target, hadContainer, hadTag));
         if (!requiresDestroy && retained is null)
         {
             return;
@@ -184,23 +197,44 @@ public sealed class LocalDockerApiLifecycle(string? passphraseFile = null)
             catch (Exception ex) when (ex is CommandException or NoSummaryEventException or AggregateException)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                throw new LocalStackException($"Pulumi teardown did not complete. Stack {paths.Name} retains ownership evidence and may have a remaining container or application tag.");
+                throw new LocalStackException($"Pulumi teardown did not complete. Stack {paths.Name} retains ownership evidence." +
+                    DescribeResources(target, hadContainer, hadTag));
             }
         }
 
         using var final = await LocalDeploymentCheckpoint.ReadAsync(paths, cancellationToken).ConfigureAwait(false);
         LocalDeploymentCheckpoint.RequireFresh(final.RootElement, stack.Name);
-        await engine.RemoveTagAsync(target, ownership, cancellationToken).ConfigureAwait(false);
+        await engine.RemoveTagAsync(target, ownership,
+            (containerPresent, tagPresent) => reportResources?.Invoke(DescribeResources(target, containerPresent, tagPresent)), cancellationToken)
+            .ConfigureAwait(false);
         var (hasContainer, hasTag, _) = await engine.VerifyAsync(target, ownership, false, cancellationToken).ConfigureAwait(false);
+        reportResources?.Invoke(DescribeResources(target, hasContainer, hasTag));
         if (hasContainer || hasTag)
         {
-            throw new LocalStackException($"Docker still reports resources for stack {paths.Name}. Investigate the retained ownership evidence before retrying.");
+            throw new LocalStackException($"Docker still reports resources for stack {paths.Name}. Investigate the retained ownership evidence before retrying." +
+                DescribeResources(target, hasContainer, hasTag));
         }
 
         cancellationToken.ThrowIfCancellationRequested();
         File.Delete(LocalDeploymentTarget.IdentityPath(paths));
         File.Delete(LocalDeploymentOwnership.RecordPath(paths));
+
+        LocalDeploymentTarget? ReadTarget(string? id)
+        {
+            if (id is null)
+            {
+                return null;
+            }
+
+            var knownTarget = new LocalDeploymentTarget(paths.Name, service, id);
+            reportResources?.Invoke(DescribeResources(knownTarget));
+            return knownTarget;
+        }
     }
+
+    private static string DescribeResources(LocalDeploymentTarget target, bool? hasContainer = null, bool? hasTag = null) =>
+        $" Container {target.ContainerName} {(hasContainer is false ? "was confirmed absent" : "may remain")}." +
+        $" Application tag {target.ImageName} {(hasTag is false ? "was confirmed absent" : "may remain")}.";
 
     private static bool IsOperationalFailure(Exception ex) =>
         ex is IOException or UnauthorizedAccessException or JsonException or LocalStackException or CommandException or
