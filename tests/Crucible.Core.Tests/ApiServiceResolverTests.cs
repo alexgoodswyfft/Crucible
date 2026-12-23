@@ -100,6 +100,20 @@ public sealed class ApiServiceResolverTests : IDisposable
     }
 
     [Fact]
+    public async Task ResolvesTeardownIdentityWithNoServiceFilesAndRejectsUnknownNames()
+    {
+        var token = TestContext.Current.CancellationToken;
+        await File.WriteAllTextAsync(Path.Combine(this._root.FullName, "crucible.json"), ApiManifest, token);
+        var before = WorkspaceFiles.Snapshot(this._root.FullName);
+
+        Assert.Equal(this._root.FullName, ApiServiceResolver.ResolveIdentity("catalog-api", null, this._root.FullName, token));
+        var unknown = Assert.Throws<WorkspaceException>(() => ApiServiceResolver.ResolveIdentity("Catalog-api", null, this._root.FullName, token));
+
+        Assert.Equal("CRU-IDENTITY", unknown.Code);
+        Assert.Equal(before, WorkspaceFiles.Snapshot(this._root.FullName));
+    }
+
+    [Fact]
     public async Task ValidateAcceptsAnEmptyServiceDirectoryThatCannotBeResolved()
     {
         _ = await this.CreateServiceDirectoryAsync(ApiManifest);

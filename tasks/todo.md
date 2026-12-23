@@ -1407,3 +1407,237 @@ retry with the same plan. The before/after Docker and source inventories
 still matched, with zero image or container events and no new staging
 residue. The CRU-35 protected-file and native-credential regression probe,
 including M1 GoldenPath without Docker or Pulumi on PATH, passed again.
+
+## CRU-38. Apply and remove owned Docker resources
+
+CRU-38 is the M2 lifecycle implementation under CRU-33 and CRU-31. The
+planning source is the live ticket updated 2026-12-18 13:01:36 and the
+CRU-37 merge at `a91df42eed41b168e7f7e29330dab2442f072794`. CRU-37 is
+Fixed and landed in PR #24. Its CRU-34, CRU-35 and CRU-36 implementation
+prerequisites are Fixed and landed. Alex's accepted choices are recorded in
+the Verified CRU-42 and CRU-43 ADRs, with the named target and lifecycle
+contract in Verified CRU-41. CRU-39 and CRU-40 build on this work.
+The parent Feature and Epic do not gate this Task.
+
+### CRU-38 implementation checklist
+
+- [x] Confirm the live ticket, prerequisite states and linked decisions.
+  Reuse the merged preview, canonical target, isolated stack and managed
+  build work. Retain the pinned dependencies, v1 manifest and existing
+  preview and M1 behavior. CRU-39 owns the public deploy and destroy
+  commands. M3 owns recovery of lost records, adoption and updates.
+- [x] Reuse the existing provider, image and container program and the
+  same canonical stack, credential, Docker context, verified engine and
+  per-target operation lock. Separate source-required apply/preview from
+  teardown, which needs the trusted workspace and named target but is
+  independent of the API files and build staging. Permit no-op teardown
+  when a valid target has confirmed Docker and ownership-record absence.
+  Missing or inaccessible checkpoints, metadata conflicts and unexpected
+  records must fail closed. Never create replacement stack state on cleanup.
+- [x] Check the checkpoint, recorded deployment and selected Docker
+  inventory before build or apply. Query all containers including stopped
+  ones, relevant Crucible image tags and exact planned names. Refuse
+  existing deployments, incomplete cleanup, tag/name collisions and
+  unknown ownership before staging or updating. A retained external alias
+  to an earlier image inherits the image labels and must survive without
+  blocking a fresh deployment after verified cleanup.
+- [x] Record the deployment attempt before Docker mutation. Persist
+  durable ownership evidence as IDs become available and reconcile partial
+  results using the verified stack checkpoint and Docker. Corroborate the
+  full container ID, full application image ID, exact deployment tag and
+  both owner labels. Return the actual dynamically assigned IPv4 loopback
+  mapping from Docker only after checking the container's identity and
+  8080/TCP binding. Binding evidence does not establish API readiness.
+- [x] Before any delete, establish ownership for the selected daemon,
+  stack and deployment. Use the same stack for teardown, confirm intended
+  container removal independently of Pulumi's result, and check the exact
+  tag's image ID and labels before untagging with no force or parent
+  pruning. Keep foreign tags, shared bases, caches and unrelated
+  containers. Retain the stack and history, and retire the deployment
+  identity only when cleanup is confirmed. Refuse deletion and retain
+  evidence on mismatch, incomplete state or uncertain observation.
+- [x] Attempt bounded best-effort cleanup after a failed or canceled
+  apply only where ownership is established. Preserve the original failure
+  or observed cancellation and report cleanup separately. Keep evidence
+  and known or possible survivors if cleanup fails or is interrupted.
+  Permit a fresh process to remove a known partial deployment with intact
+  ownership, including a retained tag after the container is already gone.
+- [x] Add focused regression tests for ownership checks, whole-inventory
+  preflight, missing or incomplete records and preservation during retry.
+  Verify no public mutating command is added and rerun the existing
+  preview and M1 checks where lifecycle refactoring touches their paths.
+
+### CRU-38 verification and cleanup checklist
+
+- [x] Agree on the real Docker scope. Alex approved temporary workspaces
+  and test-owned containers and tags on Docker Desktop Linux. Downloads of
+  pinned base images are permitted. Shared images and cache may remain.
+  The daemon is shared with the existing YouTrack container. Keep the
+  context and builder settings unchanged and protect the pre-existing
+  Docker inventory. Planning performed read-only inventory checks.
+- [x] Before lifecycle probes, record versions and full container IDs,
+  image IDs and tags, network IDs and volume names in the `desktop-linux`
+  context. Use unique fixture service names and tag/name prefixes, a
+  temporary state root outside the source workspace, the pinned Pulumi
+  3.282.0 executable and Docker provider 5.3.0 in a fixture-specific
+  Pulumi home, and a protected fixture passphrase file. Prepare exact
+  fixture cleanup by original tag and ID with current identity checks.
+- [x] Against the real engine, preview and apply once through separate
+  probe processes, verify full built image and container IDs, labels,
+  the exact owned tag and the assigned 127.0.0.1:port binding for
+  8080/TCP. Compare the reported binding independently with
+  `docker container inspect` and inspect the built image. Reject another
+  apply without Docker build or apply events and preserve the original
+  deployment. Destroy through a separate process and verify the exact
+  container ID and owned tag are absent. Check that an unrelated
+  container and pinned base survive, and that a test-owned foreign alias
+  of the same image still points at the original image. Where the fixture
+  permits, repeat apply and show the next deployment uses a new ID while
+  the alias survives, then tear down the new deployment.
+- [x] Cause a controlled failure after actual image creation and compare
+  the original error with automatic cleanup and direct Docker inventory.
+  Create a separate fixture tag or owner mismatch and confirm teardown
+  cannot change the conflicting target. Interrupt cleanup of an owned
+  deployment, compare Pulumi's result and retained evidence with actual
+  resources, then retry explicit teardown in another process and verify
+  the known partial deployment is cleared after ownership is intact.
+  Keep failure controls in the probe or owned fixture, outside product
+  command behavior.
+- [x] Compare every final checkpoint and Docker inventory with the
+  recorded starting state. Account for the retained empty stack, local
+  history and shared base/cache remnants. Verify fixture-specific source
+  and infrastructure cleanup by known paths, names and IDs. Preserve
+  records for any mismatch and report possible residuals. Never prune.
+- [x] Run all [quality checks](../docs/quality.md#install-and-check),
+  document exact commands, tool versions, exits and safe diagnostics
+  against the candidate revision, and map observed evidence to every
+  ticket criterion. Store raw logs under ignored artifacts and keep
+  portable, sanitized evidence here.
+- [x] Hand the verified candidate to a fresh reviewer and address
+  actionable findings. Prepare ticket evidence for handoff.
+- [ ] Have a separate agent open and verify the authorized draft PR.
+  Record review, hosted CI, merge and YouTrack acceptance separately.
+
+### CRU-38 teardown reporting follow-up checklist
+
+- [x] Confirm the independent review finding and the ticket's requirement
+  to report possible remaining resources. Use `dd9bd30` as the starting
+  revision and retain the accepted ownership and teardown boundaries.
+- [x] Name the exact conflicting tag and expected checkpoint targets.
+  Describe last verified absence and possible remaining resources on
+  cancellation using only validated identities and existing checks.
+  Preserve cancellation exit 130, ownership evidence and Docker and
+  Pulumi mutation behavior.
+- [x] Rerun all quality gates and replay the test-owned Docker fixture.
+  Check both diagnostics against direct inventory and record results.
+
+### CRU-38 review and evidence
+
+The first Release candidate uses base
+`a91df42eed41b168e7f7e29330dab2442f072794`. The probe loaded
+`Crucible.Infrastructure.dll` with SHA-256
+`7E2017A42FC3653D848AEF344AF83C5E0DB71EA1841ABA0FD058C159D172F303`.
+The Windows x64 host used .NET SDK 10.0.116, Git 2.53.0.windows.1,
+PowerShell 7.7.0, Node 24.14.0, npm 11.11.1 and actionlint 1.7.12.
+Docker Desktop's `desktop-linux` context used client and server 29.10.1,
+Buildx 0.39.0, BuildKit 0.35.1 and the local Docker driver on Linux amd64.
+Pulumi CLI 3.282.0, Automation SDK 3.122.1 and the Docker SDK and plugin
+5.3.0 were used in the isolated fixture.
+
+`dotnet build artifacts/cru-38/probe/Cru38LifecycleProbe.csproj --configuration Release --no-dependencies --no-restore`
+and `pwsh -NoProfile -File artifacts/cru-38/Test-OwnedLifecycle.ps1` both
+exited 0. The probe invokes the Infrastructure operations in separate .NET
+processes. Exact subprocess arguments, exits, source fingerprints,
+sanitized checkpoints and inventories are under the ignored
+`artifacts/cru-38/run-6f0f21e5ef4` directory.
+
+| Case | Observation |
+| --- | --- |
+| Fresh apply | Preview and apply exited 0. Docker inspection confirmed container `f372e00b6b4ab6f796468a28d01280a0a07c36b47e8ec6805673fcb76e8fc5d9`, image `sha256:3ee002e7fd94c0d5798b2d6bffaf49603db8e0b770e527a01b673768e4de0b4a`, tag `crucible/cru38-6f0f21e5ef4-main:d0ad5b07081447978a835533de1df911` and both owner labels. The actual `127.0.0.1:32776` to `8080/tcp` mapping agreed with the returned binding. |
+| Existing or unknown ownership | Duplicate apply exited 1 with a destroy-first diagnostic. The checkpoint and Docker inventory matched, and the wrapper observed no Pulumi up. Destroy on a valid never-deployed target exited 0. A stopped matching container without ownership records caused both apply and destroy to exit 1. Neither created a checkpoint or changed Docker. A conflicting exact tag pointing to the shared base caused destroy to exit 1 with an owner or ID diagnostic, preserving the checkpoint, tag and container. |
+| Independent destroy and preservation | After moving the disposable service source out of its declared path, a new process destroyed the container and exact tag and exited 0. Repeat destroy also exited 0. The foreign alias still pointed to the original image, the pinned base remained and the unrelated YouTrack container kept its ID and running state. Reapply used a fresh deployment ID `0a1fb78e7e3c4d32a8cecfab2b6b9de3` and loopback port 32777. |
+| Interrupted cleanup and retry | The fixture canceled after actual Pulumi destroy exited 0 and before Docker tag removal. The operation returned 130 in 6.09 seconds. Docker still resolved the exact tag while the container was absent and the checkpoint was empty. The deployment identity and ownership record remained. Apply exited 1 before Pulumi up, and explicit destroy from a new process exited 0, verified tag and container absence and retired the deployment records. |
+| Failure after image creation | A fixture-only wrapper ran real Pulumi up targeting the image and then returned exit 1. Docker recorded image `sha256:5df04b3250f29303f7f9c5bda8efe118a536b53d7d9338452be433f006aa6c91` with no container. Product apply still exited 1, reported the apply failure separately from confirmed cleanup, and left an empty checkpoint and neither the tag nor a container. |
+
+The starting and final Docker lists agreed across one pre-existing container,
+three images, four networks and four volumes. During the runs the fixture
+also checked the pinned base and foreign alias in Docker immediately after
+teardown. It removed its own aliases, fixture state, protected files and
+temporary workspaces. The shared pinned runtime base pulled during setup and
+shared build cache were retained under the approved scope. No test-owned
+container or tag remained.
+
+| Repository command | Observed result |
+| --- | --- |
+| `npm ci --ignore-scripts` | Exit 0 with the four documented low-severity tooling advisories |
+| `dotnet restore Crucible.slnx -p:Configuration=Release` | Exit 0 |
+| `dotnet format Crucible.slnx --verify-no-changes --no-restore` | Exit 0 |
+| `npm run lint` | Exit 0 for Markdown, YAML and Actions |
+| `dotnet build Crucible.slnx --configuration Release --no-restore` | Exit 0, zero warnings or errors |
+| `dotnet test --solution Crucible.slnx --configuration Release --no-build` | Exit 0, 275 passed including the M1 golden path, with 21 platform skips |
+| `git diff --check` | Exit 0 |
+
+The CLI help check exposed preview and the M1 commands. CRU-39 owns the
+mutating command surface and public exit reporting. The lifecycle tests
+exercised a Windows host and a Linux amd64 engine. The platform-dependent
+tests retained their documented skips.
+
+The interrupted run showed that a successful Pulumi destroy and an empty
+checkpoint can coexist with a live Docker tag. A separate, durable copy of
+the verified IDs bridges the gap between those two removals and preserves
+the original stack as the primary ownership record. The trade-off is an
+extra private record and explicit rechecks tied to the pinned checkpoint
+and Docker semantics. M2 assumes a single writer. Revisit the state parser
+and tag verification if the provider changes its deletion behavior or when
+M3 adds recovery or concurrent operations. Investigate missing or conflicting ownership evidence before retrying an
+uncertain teardown.
+
+### CRU-38 teardown reporting review
+
+Independent review of `dd9bd30e11d20501c84993a3cf9257803fa140c0`
+found one acceptance gap. The canceled teardown left its exact tag, but
+the diagnostic gave no resource identity. The exact tag conflict also
+omitted its name. Teardown now identifies the expected targets for a
+conflicting ownership checkpoint and names the tag in an exact conflict.
+Cancellation reports the latest verified absence and marks other known
+targets as possibly remaining. The status comes from checks already in
+the teardown sequence. The regression assertion covers the exact tag
+when Docker finds it before an image ID has been recorded.
+
+All repository quality commands listed above passed on the follow-up
+candidate. The Release build produced zero warnings or errors. Solution
+tests passed 275 cases with 21 platform skips, including the M1 golden
+path among the passing cases. The first follow-up build stopped on
+CA1068. Moving the cancellation token to the end of the callback method
+signature cleared the diagnostic with the analyzer policy in force.
+
+The probe replay from `dd9bd30` plus this follow-up loaded Release
+`Crucible.Infrastructure.dll` SHA-256
+`1C9A261AAA0CC60C0F14AA65C9C32951C1D86E19BCC703B8F2DF968F9C7E83EE`.
+`dotnet build artifacts/cru-38/probe/Cru38LifecycleProbe.csproj --configuration Release --no-dependencies --no-restore`
+and `pwsh -NoProfile -File artifacts/cru-38/Test-OwnedLifecycle.ps1`
+exited 0. All 12 recorded product and test source fingerprints matched
+the follow-up tree. The exact subprocess commands and Docker inventory
+snapshots are under ignored `artifacts/cru-38/run-71c4dffb2bf`.
+
+- Destroy with the conflicting tag
+  `crucible/cru38-71c4dffb2bf-main:17f5b90232724f4ca1aa99f99cc936a2`
+  exited 1 and identified it in the ownership diagnostic. The Docker
+  inventory and checkpoint stayed intact.
+- Destroy interrupted at tag removal exited 130 in 5.96 seconds. It
+  reported container `crucible-17f5b90232724f4ca1aa99f99cc936a2` as confirmed
+  absent and the exact application tag as possibly remaining. Docker
+  confirmed the container was absent and the tag was present. The
+  checkpoint was empty and both deployment records remained. Apply then
+  exited 1 before Pulumi up. Explicit destroy from a fresh process
+  exited 0 and verified removal before retiring the deployment records.
+- Both diagnostics contained only the expected safe resource identifiers.
+  The fixture checked that its private path stayed out of the messages.
+- The replay also confirmed dynamic loopback ports 32778 and 32779,
+  teardown from a new process with no service source, foreign alias and
+  shared-base preservation, and automatic cleanup of the image-only
+  failure. Final Docker inventory matched all 12 starting rows. The
+  fixture removed its private state, credential file, containers and tags.
+
+Draft publication, hosted checks, merge and YouTrack acceptance are later
+stages.

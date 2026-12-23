@@ -84,6 +84,28 @@ to the inspected engine. It does not prove ownership of future workloads.
 Revisit the location and recovery contract when the project adds adoption,
 relocation support or coordinated concurrent operations.
 
+## Ownership during apply and teardown
+
+The lifecycle integration uses the same graph and verified Docker engine as
+preview. Apply checks the checkpoint and Docker inventory before staging a
+build. It persists the attempt before Pulumi can mutate Docker and reports
+the assigned IPv4 loopback mapping after checking the image and container.
+The mapping does not establish application readiness.
+
+Teardown opens the existing stack using the named manifest entry even when
+the service source is absent. It compares resource IDs and labels with
+Docker and records the verified IDs before Pulumi can remove them from its
+checkpoint. Pulumi removes the container and stack resources. Crucible
+verifies actual container absence and removes only the matching application
+tag because the pinned Docker provider retains local tags on destroy.
+
+A completed teardown retains the empty stack, history and original
+credential. Shared base images, caches, foreign aliases and unrelated
+resources can remain in Docker. An interrupted or uncertain operation
+retains the deployment identity and available ownership evidence. Retry
+teardown after confirming ownership. An intact recorded deployment can be
+cleaned up even if its container disappeared before its image tag was removed.
+
 ## Reproduce the empty-stack check
 
 From the repository root with an available local Docker daemon and isolated
